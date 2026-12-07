@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca 从 0 到 1 零基础实拍全图解手册（129 图）</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #111827; --muted: #4b5563;
+    --border: #e5e7eb; --accent: #dc2626; --accent-soft: #fef2f2; --blue: #2563eb;
+    --code-bg: #f1f5f9;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1117; --surface: #171a22; --text: #f3f4f6; --muted: #9ca3af;
+    --border: #262b36; --accent: #ef4444; --accent-soft: #2d1619; --blue: #60a5fa;
+    --code-bg: #1f2430;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+  aside { width: 320px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .brand { padding: 6px 8px 12px; border-bottom: 1px solid var(--border); }
+  .brand h1 { font-size: 17px; margin: 0 0 6px; line-height: 1.35; }
+  .brand .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .theme-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .search-box { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; font-size: 13px; line-height: 1.35; }
+  .nav-btn:hover { background: var(--bg); }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-num { font-weight: 700; font-size: 12px; opacity: 0.7; flex-shrink: 0; }
+  .nav-txt { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cnt { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); flex-shrink: 0; }
+  main { flex: 1; padding: 28px 42px 80px; max-width: 1120px; margin: 0 auto; width: 100%; }
+  .chapter { display: none; }
+  .chapter.active { display: block; }
+  article h1 { font-size: 28px; margin: 0 0 18px; line-height: 1.35; }
+  article h2 { font-size: 21px; margin: 34px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  article h3 { font-size: 17px; margin: 24px 0 10px; }
+  article p, article li { font-size: 15.5px; line-height: 1.82; color: var(--text); }
+  article a { color: var(--blue); text-decoration: none; }
+  article a:hover { text-decoration: underline; }
+  article hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+  article ul, article ol { padding-left: 22px; }
+  article code { background: var(--code-bg); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+  article pre { background: var(--code-bg); padding: 14px 16px; border-radius: 12px; overflow-x: auto; border: 1px solid var(--border); }
+  article pre code { background: transparent; padding: 0; }
+  article blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; }
+  .tbl-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; line-height: 1.55; }
+  th { background: var(--code-bg); font-weight: 600; }
+  .fig-card { margin: 22px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
+  .fig-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  .fig-card figcaption { padding: 10px 14px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .fig-tag { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .pager { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .pager button { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; font-weight: 600; }
+  .pager button:hover { border-color: var(--accent); color: var(--accent); }
+  .search-results { display: none; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .sr-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .sr-item:hover { background: var(--bg); }
+  .lightbox { position: fixed; inset: 0; background: rgba(10,12,18,.92); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 9999; padding: 24px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 95vw; max-height: 84vh; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,.6); }
+  .lb-bar { color: #f3f4f6; margin-top: 12px; font-size: 14px; display: flex; align-items: center; gap: 16px; }
+  .lb-bar button { background: rgba(255,255,255,.15); color: #fff; border: 0; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  @media (max-width: 900px) { body { flex-direction: column; } aside { width: 100%; height: auto; position: static; } main { padding: 18px; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <h1>Orca 零基础分册图解手册</h1>
+    <div class="meta">
+      <span>10 册 / 129 张精审高清标注图</span>
+      <button class="theme-btn" onclick="toggleTheme()">切换深浅色</button>
+    </div>
+  </div>
+  <input class="search-box" id="searchInput" type="search" placeholder="搜关键词：选模型、Yolo、划词、Bot、防休眠..." oninput="doSearch(this.value)">
+  <div class="nav-list" id="navList">
+    <button class="nav-btn active" data-target="ch-00" onclick="showChapter('ch-00')"><span class="nav-num">00</span><span class="nav-txt">00-总目录与阅读路线图</span><span class="cnt">导读</span></button><button class="nav-btn" data-target="ch-01" onclick="showChapter('ch-01')"><span class="nav-num">01</span><span class="nav-txt">零基础概念扫盲与Orca定位全景</span><span class="cnt">8 图</span></button><button class="nav-btn" data-target="ch-02" onclick="showChapter('ch-02')"><span class="nav-num">02</span><span class="nav-txt">怎么选底层模型与账号-预算场景与避坑全对比</span><span class="cnt">19 图</span></button><button class="nav-btn" data-target="ch-03" onclick="showChapter('ch-03')"><span class="nav-num">03</span><span class="nav-txt">从零下载与安装-从未碰过电脑命令行的保姆级手把手</span><span class="cnt">8 图</span></button><button class="nav-btn" data-target="ch-04" onclick="showChapter('ch-04')"><span class="nav-num">04</span><span class="nav-txt">纯隔离空白环境首次启动-4步欢迎向导到首轮配置全实拍</span><span class="cnt">12 图</span></button><button class="nav-btn" data-target="ch-05" onclick="showChapter('ch-05')"><span class="nav-num">05</span><span class="nav-txt">全部37页中文设置深挖体检-含展开子菜单与必改避坑</span><span class="cnt">42 图</span></button><button class="nav-btn" data-target="ch-06" onclick="showChapter('ch-06')"><span class="nav-num">06</span><span class="nav-txt">主界面五区工作区板文件夹模式与红绿对比验收</span><span class="cnt">8 图</span></button><button class="nav-btn" data-target="ch-07" onclick="showChapter('ch-07')"><span class="nav-num">07</span><span class="nav-txt">对话终端互切Markdown划词改稿与内置浏览器注释</span><span class="cnt">11 图</span></button><button class="nav-btn" data-target="ch-08" onclick="showChapter('ch-08')"><span class="nav-num">08</span><span class="nav-txt">多开不失控自动命名多AI编排与开源审查看板实战</span><span class="cnt">6 图</span></button><button class="nav-btn" data-target="ch-09" onclick="showChapter('ch-09')"><span class="nav-num">09</span><span class="nav-txt">常驻Bots定时自动化防休眠手机远程与两台电脑联动</span><span class="cnt">12 图</span></button><button class="nav-btn" data-target="ch-10" onclick="showChapter('ch-10')"><span class="nav-num">10</span><span class="nav-txt">外挂ego-lite四层安全分工高频排错与7步通关路线</span><span class="cnt">3 图</span></button>
+  </div>
+</aside>
+<main>
+  <div class="search-results" id="searchResults"></div>
+  <article class="chapter active" id="ch-00" data-title="Orca 从 0 到 1 零基础实拍全图解手册（开源整理版）"><h1>Orca 从 0 到 1 零基础实拍全图解手册（开源整理版）</h1>
+<p>这是一套专门写给「从未下载过 Orca、从没碰过黑框命令行、连买哪家大模型账号都还没拿定主意」的普通人的零基础实战手册。全套共拆成 10 本循序渐进的分册，精选 129 张全部经过逐张肉眼核验的高清脱敏实拍图，拒绝盲目截屏堆图、拒绝切字错位红框，让完全零基础的朋友跟着一步步做就能跑通一整套本地多 AI 工作台</p>
+<p>这套开源整理版做了四件让阅读和实操最顺畅的打磨：</p>
+<ol>
+<li><strong>纯隔离空白环境从零实拍</strong>：客户端全部界面均在从未登录账号、从未建过项目的独立空白环境里实拍，从第 1 次打开的 4 步欢迎向导、英文一键切简体中文、关闭全自动 Yolo 保命开关，到全部 37 页中文设置、演示文稿划词改稿、内置浏览器注释、红绿差异对比和常驻 Bot 全程完整走通</li>
+<li><strong>整册专讲「怎么选底层模型与账号」</strong>：按零元试水、十元国产直连、百元官方包月和多模型协作把 Claude、Codex、Antigravity、Gemini CLI、OpenCode、DeepSeek、智谱 GLM、Kimi、通义千问、OpenRouter 和本地离线 Ollama 掰开对比，全配官网真实价目页</li>
+<li><strong>129 张配图 100% 逐张肉眼审验、彻底去注水</strong>：精简掉冗余的英文半屏文档堆图（全部改成可一键直达的官方中文导读链接表），只在真正需要指明按钮与弹窗的操作图上精准打框，官网价目与参考页保持原图清爽无遮挡，并同步做好本地双击即开的离线交互网页版 <code>index.html</code></li>
+<li><strong>同步按 GitHub 开源规范整理</strong>：每一册底部自带上下册跳转链接，图片全部通过本地文字识别隐私检查与全量去重，既可以在本地直接看，也可以直接同步到开源仓库供更多人免费查阅</li>
+</ol>
+<h2>全套 10 分册总目录</h2>
+<div class="tbl-wrap"><table>
+<tr><th>分册</th><th>标题与直达入口</th><th>核心解决什么问题</th><th>精审实拍图</th></tr>
+<tr><td>第 01 册</td><td><a href="#ch-01" onclick="showChapter('ch-01');return false;">零基础概念扫盲与 Orca 定位全景</a></td><td>搞清网页 AI、黑框命令行、Orca 和云端机器人的区别，认清 5 个高频图标</td><td>8 张</td></tr>
+<tr><td>第 02 册</td><td><a href="#ch-02" onclick="showChapter('ch-02');return false;">怎么选底层模型与账号——预算、场景与避坑全对比</a></td><td>按零元试水、十元直连、百元包月选对第一家模型与账号，远离代充封号坑</td><td>19 张</td></tr>
+<tr><td>第 03 册</td><td><a href="#ch-03" onclick="showChapter('ch-03');return false;">从零下载与安装——从未碰过电脑命令行的保姆级手把手</a></td><td>查 Mac 芯片、装 Node.js / Homebrew / Git、装底层 AI 与下载安装 Orca</td><td>8 张</td></tr>
+<tr><td>第 04 册</td><td><a href="#ch-04" onclick="showChapter('ch-04');return false;">纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置</a></td><td>全新打开的 4 步欢迎向导、英文切中文弹窗、关 Yolo 与首次信任目录实拍</td><td>12 张</td></tr>
+<tr><td>第 05 册</td><td><a href="#ch-05" onclick="showChapter('ch-05');return false;">全部 37 页中文设置体检与必改避坑清单</a></td><td>37 页中文设置分四批逐页体检，外加权限下拉、MCP 与插件安装展开实拍</td><td>42 张</td></tr>
+<tr><td>第 06 册</td><td><a href="#ch-06" onclick="showChapter('ch-06');return false;">主界面五区、文件夹模式、工作区板与红绿对比验货</a></td><td>文件夹工作区、工作区板、文件树、源代码控制与文稿代码红绿差异逐行验货</td><td>8 张</td></tr>
+<tr><td>第 07 册</td><td><a href="#ch-07" onclick="showChapter('ch-07');return false;">对话终端互切、Markdown 划词改稿与内置浏览器注释</a></td><td>输入框高频动作、顶栏新建标签、富文本划词局部改稿、分屏浏览器与产物分享</td><td>11 张</td></tr>
+<tr><td>第 08 册</td><td><a href="#ch-08" onclick="showChapter('ch-08');return false;">多开不失控、自动命名、多 AI 编排与开源审查看板</a></td><td>5 种状态灯、自动命名钩子、多 AI 编排与开源「对话审查看板」安装实战</td><td>6 张</td></tr>
+<tr><td>第 09 册</td><td><a href="#ch-09" onclick="showChapter('ch-09');return false;">常驻 Bots、定时自动化、防休眠与两台电脑远程联动</a></td><td>从零建第一个 Bot、关巡视和记忆维护省额度、定时任务模板、防休眠与双机联动</td><td>12 张</td></tr>
+<tr><td>第 10 册</td><td><a href="#ch-10" onclick="showChapter('ch-10');return false;">外挂 ego lite 四层安全分工、高频排错与 7 步通关路线</a></td><td>外挂浏览器四层零重叠安全分工、报错排查提示词、快捷键总表与 7 步起步</td><td>3 张</td></tr>
+<tr><td>交互网页</td><td><a href="./index.html">离线与 GitHub Pages 交互图解网页版</a></td><td>左侧 10 册导航、跨册实时搜词、深浅色切换与点图全屏高清灯箱翻看</td><td>全 129 张</td></tr>
+</table></div>
+<h2>按你的身份选一条最快起步路线</h2>
+<ol>
+<li><strong>完全没碰过 AI 工具的纯新手（推荐按顺序读完前 5 册就动手）</strong></li>
+</ol>
+<ul>
+<li>先花 15 分钟看第 01 册和第 02 册，选定你第一家练手模型（没海外卡先充 10 元 DeepSeek 或智谱配 OpenCode，有现成订阅直接复用）</li>
+<li>跟着第 03 册和第 04 册把软件装好、切简体中文、把「Yolo 模式」关掉，在桌面建一个干净的测试文件夹跑通第一轮任务</li>
+<li>第 05 册当工具字典查，前期只改「外观、代理、隐私与遥测」这 3 页，其余全部保持默认</li>
+</ul>
+<ol>
+<li><strong>内容创作者、研究者与日常办公族（重点吃透第 06、07、08 册）</strong></li>
+</ol>
+<ul>
+<li>坚持第 06 册的「文件夹工作区模式」，把写作与资料按业务线拆成独立工位，不用学复杂的 Git 代码操作</li>
+<li>把第 07 册的 Markdown 划词备注改稿和内置浏览器注释练熟，这两招能省掉一半来回复制粘贴的时间</li>
+<li>同时开三四个窗口后，照第 08 册装上免费开源的「对话审查看板」，彻底解决切窗口漏看回复的老大难问题</li>
+</ul>
+<ol>
+<li><strong>开发者与重度一人公司玩家（全册打通到第 09、10 册）</strong></li>
+</ol>
+<ul>
+<li>结合第 06 册的红绿差异逐行验货与官方工作树、检查点文档，把并行开发与回滚安全兜住</li>
+<li>按第 09 册建起按岗位分工的常驻 Bot、第一时间关掉后台烧额度的定时巡视，再配好手机远程与家里主机的 Tailscale 双机联动</li>
+<li>遇到需要登录外部网页操作的场景，严守第 10 册的四层浏览器分工与三条安全红线</li>
+</ul></article><article class="chapter" id="ch-01" data-title="第 01 册：零基础概念扫盲与 Orca 定位全景"><h1>第 01 册：零基础概念扫盲与 Orca 定位全景</h1>
+<p>很多刚接触 AI 的朋友，打开一篇教程还没看两行就被满屏英文词吓退了。其实你完全不需要懂编程，也不需要背任何专业术语，这一册只用 10 分钟和 8 张精选实拍图，把两件最关键的事讲透：Orca 到底是什么东西，以及界面上老蹦出来的那几个高频词分别长什么样、点了会怎样</p>
+<h2>一、先用大白话搞清：网页版 AI、黑框命令行、Orca 和云端机器人到底差在哪</h2>
+<p>平时大家用 AI，本质上绕不开下面这四种形态。看懂这张对照表，你就再也不会把「底层模型」和「桌面工作台」混为一谈：</p>
+<div class="tbl-wrap"><table>
+<tr><th>你见过的形态</th><th>代表产品</th><th>真实使用体验</th><th>各自最明显的短板</th></tr>
+<tr><td>网页版聊天</td><td>ChatGPT 网页、Claude 网页、豆包、Kimi</td><td>点开浏览器打字就能聊，零安装门槛</td><td>不能直接帮你读写电脑硬盘里的整个项目文件夹，改长稿和批量整理全靠人工反复上传复制</td></tr>
+<tr><td>黑框命令行工具</td><td>Claude Code、Codex、Gemini CLI、OpenCode</td><td>能直接读你电脑里的文件夹、建文档、改代码、跑脚本</td><td>天生是一块黑底白字的命令行框，同时开五六个任务立刻分不清谁干完了、谁卡住了</td></tr>
+<tr><td>本地多 AI 桌面工作台</td><td><strong>Orca（本手册主角）</strong></td><td>把你电脑里装好的各家命令行工具统一放进一个中文图形界面，自带文件树、文档编辑器、红绿差异对比、内置浏览器、定时任务和手机遥控</td><td>本身不内置免费大模型，需要先配好至少一家底层 AI 账号或接口</td></tr>
+<tr><td>云端常驻机器人</td><td>各类跑在云端服务器里的托管助手</td><td>手机发消息就能干活，不依赖家里电脑开机</td><td>不在你的本机桌面和硬盘里，调本地素材库、改本地草稿和配合桌面软件始终隔一层墙</td></tr>
+</table></div>
+<p>用一句最实在的话总结：<strong>Claude、Codex、Antigravity、DeepSeek 这些是真正动脑干活的「员工」，而 Orca 是免费开源的「办公室加总控台」</strong>。Orca 自己不卖模型会员，也不在你的模型费用上抽成，它做的事是把你的所有 AI 员工请进同一个干净的中文桌面窗口，给每人分一间互不打架的工位，让你像主管一样一眼盯住全部进度</p>
+<p>下面这三张从 Orca 官方网站（<code>orca.dev</code>）实拍的全景图，先帮你建立对这款软件最直观的第一印象：首屏认准官方免费下载和 GitHub 开源仓库入口，避免搜到山寨打包版</p>
+<figure class="fig-card" data-src="assets/f001-第01册-Orca官网首屏-免费开源多AI桌面工作台定位.webp" data-cap="图 f001：Orca官网首屏-免费开源多AI桌面工作台定位"><img loading="lazy" src="assets/f001-第01册-Orca官网首屏-免费开源多AI桌面工作台定位.webp" alt="图 f001：Orca官网首屏-免费开源多AI桌面工作台定位" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f001</span>图 f001：Orca官网首屏-免费开源多AI桌面工作台定位</figcaption></figure>
+<p>往官网中段和底部继续看，能一眼摸清 Orca 最核心的两件事：一是把多家 AI 放进同一张工作台并行推进，二是原生打通自备模型订阅、外部协作消息以及手机端随时审批</p>
+<figure class="fig-card" data-src="assets/f002-第01册-Orca官网功能全景-多智能体并行协同示意.webp" data-cap="图 f002：Orca官网功能全景-多智能体并行协同示意"><img loading="lazy" src="assets/f002-第01册-Orca官网功能全景-多智能体并行协同示意.webp" alt="图 f002：Orca官网功能全景-多智能体并行协同示意" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f002</span>图 f002：Orca官网功能全景-多智能体并行协同示意</figcaption></figure>
+<figure class="fig-card" data-src="assets/f003-第01册-Orca官网核心卖点与一线团队背书.webp" data-cap="图 f003：Orca官网核心卖点与一线团队背书"><img loading="lazy" src="assets/f003-第01册-Orca官网核心卖点与一线团队背书.webp" alt="图 f003：Orca官网核心卖点与一线团队背书" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f003</span>图 f003：Orca官网核心卖点与一线团队背书</figcaption></figure>
+<h2>二、打开界面别发懵：5 个高频词看实拍图标一眼认清</h2>
+<p>新手打开软件最容易被几个翻译偏硬的词劝退。下面把出现频率最高的 5 个词全部拆成大白话，并附上真实界面实拍：</p>
+<h3>1. 插件（Plugin）：给工作台装扩展小零件</h3>
+<p>就像手机装应用、浏览器装扩展一样，插件用来给 Orca 增加主题配色、文档渲染器、侧栏看板或自定义命令。点开左侧「设置」拉到底部「实验性 - 插件」，左边那个<strong>四个小方块的图标</strong>就是插件入口（快捷键 <code>Cmd+Option+X</code>），右上角「+ 添加插件」可以直接贴 GitHub 仓库地址一键安装开源社区插件</p>
+<figure class="fig-card" data-src="assets/f004-第01册-核心词实拍-插件Plugin入口图标与已装插件实例.webp" data-cap="图 f004：核心词实拍-插件Plugin入口图标与已装插件实例"><img loading="lazy" src="assets/f004-第01册-核心词实拍-插件Plugin入口图标与已装插件实例.webp" alt="图 f004：核心词实拍-插件Plugin入口图标与已装插件实例" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f004</span>图 f004：核心词实拍-插件Plugin入口图标与已装插件实例</figcaption></figure>
+<h3>2. MCP 服务器（插头图标）：给 AI 插上操作外部工具的统一接口</h3>
+<p>不用去背它的英文全称，你就把它当成<strong>电脑上的通用 USB-C 插口</strong>。以前不同 AI 工具想连你的文档库、本地记忆库或浏览器，每家都要单独写一套接口；有了 MCP 开放协议以后，只要把工具插到 Orca 的「MCP 服务器」设置页（那个<strong>电源插头图标</strong>），你电脑里装的 Claude、Codex、Antigravity 都能统一调用，而且 Orca 还能一键接管你之前在别的软件里配好的 MCP 工具</p>
+<figure class="fig-card" data-src="assets/f005-第01册-核心词实拍-MCP服务器插头图标与一键接管面板.webp" data-cap="图 f005：核心词实拍-MCP服务器插头图标与一键接管面板"><img loading="lazy" src="assets/f005-第01册-核心词实拍-MCP服务器插头图标与一键接管面板.webp" alt="图 f005：核心词实拍-MCP服务器插头图标与一键接管面板" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f005</span>图 f005：核心词实拍-MCP服务器插头图标与一键接管面板</figcaption></figure>
+<figure class="fig-card" data-src="assets/f006-第01册-核心词科普-MCP开放协议官方网站介绍.webp" data-cap="图 f006：核心词科普-MCP开放协议官方网站介绍"><img loading="lazy" src="assets/f006-第01册-核心词科普-MCP开放协议官方网站介绍.webp" alt="图 f006：核心词科普-MCP开放协议官方网站介绍" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f006</span>图 f006：核心词科普-MCP开放协议官方网站介绍</figcaption></figure>
+<h3>3. 技能（Skill）：教 AI 照固定套路干活的岗位说明书</h3>
+<p>如果说插件是给软件加界面零件、MCP 是给 AI 插外部工具，那「技能」就是<strong>一份写给 AI 看的标准作业流程（SOP）文件夹</strong>。比如你可以写一份「公众号去 AI 味审校技能」或「视频脚本核查技能」，以后只要提一句技能名，AI 就会严格按你定好的步骤、口吻和红线一步步交付，不用每次新开对话都重写几百字规矩</p>
+<h3>4. 工作区（Workspace）与文件夹模式：给每个业务分一间独立房间</h3>
+<p>你可以把工作区理解成桌面上的独立项目工位：写文章建一个工作区、做研究建一个工作区、写脚本再建一个工作区。<strong>非程序员零基础新手，请牢牢记住「文件夹工作区模式」</strong>：你直接把电脑里放资料的普通文件夹导入 Orca，它在你的原文件夹里直接读写，绝不强迫你学复杂的 Git 分支和代码合并</p>
+<h3>5. 常驻机器人（Bot）：记住岗位规矩与长期记忆的专属员工</h3>
+<p>普通对话窗口像临时工，聊完关掉下次还得重新交代背景。Bot 是常驻在你左侧栏的固定岗位员工，每个 Bot 自带两份纯文本档案：<code>SOUL.md</code>（写清它的身份、工作流程和绝对不能碰的红线）和 <code>MEMORY.md</code>（记录它记住的你的偏好与历史事实），以后打开它的窗口直接交代任务就能接着干</p>
+<h2>三、官方扩展生态与更新频率怎么查</h2>
+<p>装完软件之后，如果你想找更多好看的浅色深色主题、图表编辑器，或者核对最新版本上线了哪些中文体验优化，直接打开 Orca 官网的插件生态页与更新日志页就能一目了然：</p>
+<figure class="fig-card" data-src="assets/f007-第01册-Orca官方插件生态与主题扩展入口.webp" data-cap="图 f007：Orca官方插件生态与主题扩展入口"><img loading="lazy" src="assets/f007-第01册-Orca官方插件生态与主题扩展入口.webp" alt="图 f007：Orca官方插件生态与主题扩展入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f007</span>图 f007：Orca官方插件生态与主题扩展入口</figcaption></figure>
+<figure class="fig-card" data-src="assets/f008-第01册-Orca官方更新日志-高频迭代查阅入口.webp" data-cap="图 f008：Orca官方更新日志-高频迭代查阅入口"><img loading="lazy" src="assets/f008-第01册-Orca官方更新日志-高频迭代查阅入口.webp" alt="图 f008：Orca官方更新日志-高频迭代查阅入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f008</span>图 f008：Orca官方更新日志-高频迭代查阅入口</figcaption></figure>
+<p>搞清「Orca 是免费桌面总控台、真正干活的底层大模型需要你按需选配」这个最底层的逻辑之后，下一册（第 02 册）我们就专门帮你把「到底选哪家大模型与账号最划算、怎么避开封号与扣爆账单的坑」彻底算清楚</p>
+<hr>
+<p>返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-02" onclick="showChapter('ch-02');return false;">第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比</a></p></article><article class="chapter" id="ch-02" data-title="第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比"><h1>第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比</h1>
+<p>几乎所有纯零基础的新手，下载完 Orca 面临的第一道真正门槛都不是软件本身，而是下面这三个绕不开的问题：<strong>「Orca 自己免费，那我到底该买哪家 AI？」「我没有海外信用卡，能不能先用十块钱人民币甚至免费跑起来？」「听说按量付费一晚上能扣爆几十美元，怎么防止花冤枉钱？」</strong></p>
+<p>这一册把目前能放进 Orca 的全部主流底层模型路线，按「预算高低、使用场景、国内直连门槛」一次摊开对比，并且每一家都配上官方一手价目与开源入口实拍图，让你花 5 分钟直接拍板</p>
+<h2>一、先看全景：Orca 到底支持哪些底层模型</h2>
+<p>打开 Orca 官方兼容清单就能看到，它原生支持超过 45 款命令行与本地大模型工具，彻底不把你绑死在任何一家厂商。你可以先装一家最合手的跑起来，等后面业务变重再把第二家、第三家请进同一个窗口分工干活：</p>
+<figure class="fig-card" data-src="assets/f009-第02册-Orca官方兼容底层AI智能体总表-45家全支持.webp" data-cap="图 f009：Orca官方兼容底层AI智能体总表-45家全支持"><img loading="lazy" src="assets/f009-第02册-Orca官方兼容底层AI智能体总表-45家全支持.webp" alt="图 f009：Orca官方兼容底层AI智能体总表-45家全支持" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f009</span>图 f009：Orca官方兼容底层AI智能体总表-45家全支持</figcaption></figure>
+<p>为了防止选择困难症，先把全部路线压成下面这张「三档预算选型速查表」，直接对号入座：</p>
+<div class="tbl-wrap"><table>
+<tr><th>你的预算与条件</th><th>首推组合</th><th>真实花费</th><th>最适合什么人</th><th>关键避坑点</th></tr>
+<tr><td>零元纯白嫖试水</td><td><strong>Google AI Studio / Gemini CLI 免费档</strong> 或 <strong>OpenCode + OpenRouter Free 模型</strong> 或 <strong>本地 Ollama</strong></td><td>0 元</td><td>从没用过 AI 工具，只想先零成本把 Orca 整套界面跑通看看效果</td><td>免费档并发额度有限，适合先学流程、别拿来跑大批量重活</td></tr>
+<tr><td>国内直连、没海外卡、轻度练手</td><td><strong>OpenCode + DeepSeek / 智谱 GLM / Kimi / 通义千问</strong></td><td>微信支付宝充 10 至 20 元按字数扣费</td><td>国内普通办公族、自媒体创作者，不想折腾海外银行卡和月租</td><td>务必在对应开放平台后台打开消费预警或设好余额上限</td></tr>
+<tr><td>每天高频干重活、已有海外订阅</td><td><strong>Claude Pro（20 美元/月）</strong> 或 <strong>ChatGPT Plus（20 美元/月用 Codex）</strong> 或 <strong>Google Antigravity</strong></td><td>约 140 至 150 元人民币/月</td><td>每天写长稿、做深度调研、写脚本或经营一人公司的重度用户</td><td>坚决不碰某宝低价共享号和不明中转站，极易封号且泄露本地隐私文稿</td></tr>
+</table></div>
+<h2>二、海外一线主力三强：写稿、写代码、视觉多图各自最强项</h2>
+<p>如果你本来就已经在用海外订阅，或者打算直接上公认效果最稳的第一梯队，认准下面这三家就够了——已经付过月费的订阅可以直接拿来驱动 Orca，一分钱不浪费</p>
+<h3>1. 路线一：Anthropic Claude / Claude Code（长文写作、逻辑推理与指令遵循综合最强）</h3>
+<p>如果你的核心工作是写深度文章、拆复杂方案、整理知识库或者既写文字又改代码，Claude 依然是综合体验最稳的一档。普通用户直接开 <strong>Claude Pro（月付 20 美元，按年更省）</strong> 就能满足绝大多数日常重活；只有全天十几个小时高强度多开、额度经常撞顶时，才需要考虑 Max 或 Ultra 档位</p>
+<figure class="fig-card" data-src="assets/f010-第02册-Claude官方套餐与定价页-Free与Pro档位对比.webp" data-cap="图 f010：Claude官方套餐与定价页-Free与Pro档位对比"><img loading="lazy" src="assets/f010-第02册-Claude官方套餐与定价页-Free与Pro档位对比.webp" alt="图 f010：Claude官方套餐与定价页-Free与Pro档位对比" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f010</span>图 f010：Claude官方套餐与定价页-Free与Pro档位对比</figcaption></figure>
+<figure class="fig-card" data-src="assets/f011-第02册-Claude官方定价页下部-Max与按量计费差异.webp" data-cap="图 f011：Claude官方定价页下部-Max与按量计费差异"><img loading="lazy" src="assets/f011-第02册-Claude官方定价页下部-Max与按量计费差异.webp" alt="图 f011：Claude官方定价页下部-Max与按量计费差异" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f011</span>图 f011：Claude官方定价页下部-Max与按量计费差异</figcaption></figure>
+<p>想把 Claude 放进 Orca 干活，需要装它官方开源的终端工具 <strong>Claude Code</strong>。平时养成两个省额度习惯最管用：一是话题切换就新开窗口、不把几万字旧聊一直拖着走，二是长任务中途主动压缩上下文，避免每发一句话都把整本历史记录重新计费一遍</p>
+<figure class="fig-card" data-src="assets/f012-第02册-Claude-Code官方开源仓库-终端智能体入口.webp" data-cap="图 f012：Claude Code官方开源仓库-终端智能体入口"><img loading="lazy" src="assets/f012-第02册-Claude-Code官方开源仓库-终端智能体入口.webp" alt="图 f012：Claude Code官方开源仓库-终端智能体入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f012</span>图 f012：Claude Code官方开源仓库-终端智能体入口</figcaption></figure>
+<figure class="fig-card" data-src="assets/f013-第02册-Claude-Code官方费用控制指南-省额度习惯.webp" data-cap="图 f013：Claude Code官方费用控制指南-省额度习惯"><img loading="lazy" src="assets/f013-第02册-Claude-Code官方费用控制指南-省额度习惯.webp" alt="图 f013：Claude Code官方费用控制指南-省额度习惯" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f013</span>图 f013：Claude Code官方费用控制指南-省额度习惯</figcaption></figure>
+<h3>2. 路线二：OpenAI Codex（执行干脆、修脚本改代码极稳，且支持多账号热切换）</h3>
+<p>如果你手里本来就有 <strong>ChatGPT Plus（月付 20 美元）</strong> 或 Pro 账号，千万别再多花一份冤枉钱，直接装上官方开源的 OpenAI Codex 就能立刻进 Orca 干活。Codex 最大的特点是写自动化脚本、改配置文件和排查代码逻辑非常扎实，而且 Orca 原生内置了 <strong>Codex 多账号热切换</strong>——主力号额度触发限流时，一键切到备用号能无缝续上当前对话，不用从头交代背景</p>
+<figure class="fig-card" data-src="assets/f014-第02册-OpenAI-Codex官方开源仓库-ChatGPT订阅直接复用.webp" data-cap="图 f014：OpenAI Codex官方开源仓库-ChatGPT订阅直接复用"><img loading="lazy" src="assets/f014-第02册-OpenAI-Codex官方开源仓库-ChatGPT订阅直接复用.webp" alt="图 f014：OpenAI Codex官方开源仓库-ChatGPT订阅直接复用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f014</span>图 f014：OpenAI Codex官方开源仓库-ChatGPT订阅直接复用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f015-第02册-Orca专属杀手锏-Codex多账号热切换指南.webp" data-cap="图 f015：Orca专属杀手锏-Codex多账号热切换指南"><img loading="lazy" src="assets/f015-第02册-Orca专属杀手锏-Codex多账号热切换指南.webp" alt="图 f015：Orca专属杀手锏-Codex多账号热切换指南" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f015</span>图 f015：Orca专属杀手锏-Codex多账号热切换指南</figcaption></figure>
+<h3>3. 路线三：Google Antigravity 与 Gemini CLI（超长上下文、视觉审美强、低门槛免费体验）</h3>
+<p>如果你经常需要一次性喂给 AI 几十篇资料、做全库跨文档梳理、或者打磨网页视觉与多图排版，谷歌生态的 <strong>Antigravity</strong> 和开源的 <strong>Gemini CLI</strong> 是性价比极高的主力选择。Google AI Studio 更是提供了门槛极低的免费体验入口，非常适合零基础新手先零成本试水</p>
+<figure class="fig-card" data-src="assets/f016-第02册-Google-Gemini官方定价页-免费体验与按量标准.webp" data-cap="图 f016：Google Gemini官方定价页-免费体验与按量标准"><img loading="lazy" src="assets/f016-第02册-Google-Gemini官方定价页-免费体验与按量标准.webp" alt="图 f016：Google Gemini官方定价页-免费体验与按量标准" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f016</span>图 f016：Google Gemini官方定价页-免费体验与按量标准</figcaption></figure>
+<figure class="fig-card" data-src="assets/f017-第02册-Google-Gemini-CLI官方开源仓库.webp" data-cap="图 f017：Google Gemini CLI官方开源仓库"><img loading="lazy" src="assets/f017-第02册-Google-Gemini-CLI官方开源仓库.webp" alt="图 f017：Google Gemini CLI官方开源仓库" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f017</span>图 f017：Google Gemini CLI官方开源仓库</figcaption></figure>
+<figure class="fig-card" data-src="assets/f018-第02册-Google-AI-Studio官方入口-快速体验与密钥管理.webp" data-cap="图 f018：Google AI Studio官方入口-快速体验与密钥管理"><img loading="lazy" src="assets/f018-第02册-Google-AI-Studio官方入口-快速体验与密钥管理.webp" alt="图 f018：Google AI Studio官方入口-快速体验与密钥管理" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f018</span>图 f018：Google AI Studio官方入口-快速体验与密钥管理</figcaption></figure>
+<h2>三、国内直连与零月租方案：没海外卡也能十块钱跑通全套 Orca</h2>
+<p>很多国内纯新手一看到 20 美元月费和海外信用卡就直接劝退了。其实你完全可以先用<strong>十块钱人民币甚至零元</strong>在 Orca 里把整套工作流跑顺，等真觉得每天都离不开它、效率明显翻倍了，再去考虑包月会员</p>
+<h3>1. 万能开源转接壳：OpenCode（装这一个工具，通接国内外几十家模型）</h3>
+<p><strong>OpenCode</strong> 是目前社区非常火的免费开源命令行智能体，支持 Orca 原生中文聊天界面。它最大的好处是不绑死任何一家厂商——你可以在里面自由填 DeepSeek、Kimi、智谱 GLM、通义千问、OpenRouter 或本地 Ollama 的接口密钥，想切哪家模型随时切</p>
+<figure class="fig-card" data-src="assets/f019-第02册-万能开源转接壳OpenCode官网-一个壳通接几十家模型.webp" data-cap="图 f019：万能开源转接壳OpenCode官网-一个壳通接几十家模型"><img loading="lazy" src="assets/f019-第02册-万能开源转接壳OpenCode官网-一个壳通接几十家模型.webp" alt="图 f019：万能开源转接壳OpenCode官网-一个壳通接几十家模型" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f019</span>图 f019：万能开源转接壳OpenCode官网-一个壳通接几十家模型</figcaption></figure>
+<h3>2. 国产四大直连高性价比模型：DeepSeek、智谱 GLM、Kimi、通义千问 Qwen</h3>
+<p>这四家全部支持国内网络直连、人民币微信支付宝充值，按实际消耗字数扣费，充 10 到 20 元就能高强度练手好几周：</p>
+<ul>
+<li><strong>DeepSeek（深度求索）</strong>：推理与文字性价比极高，配合缓存命中价格低到几乎感觉不到花钱，非常适合做纯新手的第一笔 10 元练手费</li>
+</ul>
+<figure class="fig-card" data-src="assets/f020-第02册-DeepSeek官方按量计费价目表-十元级零门槛练手.webp" data-cap="图 f020：DeepSeek官方按量计费价目表-十元级零门槛练手"><img loading="lazy" src="assets/f020-第02册-DeepSeek官方按量计费价目表-十元级零门槛练手.webp" alt="图 f020：DeepSeek官方按量计费价目表-十元级零门槛练手" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f020</span>图 f020：DeepSeek官方按量计费价目表-十元级零门槛练手</figcaption></figure>
+<ul>
+<li><strong>智谱 GLM（BigModel）</strong>：全中文计费后台清晰透明，而且 Orca 官方文档专门写了一整篇如何在 Orca 里接入国产 GLM 大模型的实操指南，照着填环境变量就能直接跑</li>
+</ul>
+<figure class="fig-card" data-src="assets/f021-第02册-智谱BigModel官方定价页-国产GLM直连方案.webp" data-cap="图 f021：智谱BigModel官方定价页-国产GLM直连方案"><img loading="lazy" src="assets/f021-第02册-智谱BigModel官方定价页-国产GLM直连方案.webp" alt="图 f021：智谱BigModel官方定价页-国产GLM直连方案" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f021</span>图 f021：智谱BigModel官方定价页-国产GLM直连方案</figcaption></figure>
+<figure class="fig-card" data-src="assets/f022-第02册-Orca官方实操指南-在Orca里接入国产GLM大模型.webp" data-cap="图 f022：Orca官方实操指南-在Orca里接入国产GLM大模型"><img loading="lazy" src="assets/f022-第02册-Orca官方实操指南-在Orca里接入国产GLM大模型.webp" alt="图 f022：Orca官方实操指南-在Orca里接入国产GLM大模型" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f022</span>图 f022：Orca官方实操指南-在Orca里接入国产GLM大模型</figcaption></figure>
+<ul>
+<li><strong>Kimi（月之暗面）</strong>：长文本阅读与中文口语润色体验舒服，开放平台文档全中文、上下文缓存计费明明白白</li>
+</ul>
+<figure class="fig-card" data-src="assets/f023-第02册-Kimi开放平台官方定价页-长文阅读与中文润色.webp" data-cap="图 f023：Kimi开放平台官方定价页-长文阅读与中文润色"><img loading="lazy" src="assets/f023-第02册-Kimi开放平台官方定价页-长文阅读与中文润色.webp" alt="图 f023：Kimi开放平台官方定价页-长文阅读与中文润色" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f023</span>图 f023：Kimi开放平台官方定价页-长文阅读与中文润色</figcaption></figure>
+<ul>
+<li><strong>通义千问 Qwen（阿里云百炼 + 开源 Qwen Code）</strong>：阿里云百炼经常提供新用户免费体验额度，而且阿里官方开源了自己的终端助手 <code>qwen-code</code>，装好就能直接放进 Orca 干活</li>
+</ul>
+<figure class="fig-card" data-src="assets/f024-第02册-阿里云百炼通义千问模型与计费总览.webp" data-cap="图 f024：阿里云百炼通义千问模型与计费总览"><img loading="lazy" src="assets/f024-第02册-阿里云百炼通义千问模型与计费总览.webp" alt="图 f024：阿里云百炼通义千问模型与计费总览" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f024</span>图 f024：阿里云百炼通义千问模型与计费总览</figcaption></figure>
+<figure class="fig-card" data-src="assets/f025-第02册-阿里开源终端助手Qwen-Code官方仓库.webp" data-cap="图 f025：阿里开源终端助手Qwen Code官方仓库"><img loading="lazy" src="assets/f025-第02册-阿里开源终端助手Qwen-Code官方仓库.webp" alt="图 f025：阿里开源终端助手Qwen Code官方仓库" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f025</span>图 f025：阿里开源终端助手Qwen Code官方仓库</figcaption></figure>
+<h3>3. 聚合模型广场 OpenRouter 与零联网本地离线模型 Ollama</h3>
+<ul>
+<li><strong>OpenRouter</strong>：想一口气横向实测几十家模型好不好用，不用去每个官网挨个注册账号。在 OpenRouter 模型广场里能直接筛选标有 <code>Free</code> 的零元模型，先免费测出合胃口的那一款再决定付费</li>
+</ul>
+<figure class="fig-card" data-src="assets/f026-第02册-OpenRouter全球聚合模型广场-筛选免费档试水.webp" data-cap="图 f026：OpenRouter全球聚合模型广场-筛选免费档试水"><img loading="lazy" src="assets/f026-第02册-OpenRouter全球聚合模型广场-筛选免费档试水.webp" alt="图 f026：OpenRouter全球聚合模型广场-筛选免费档试水" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f026</span>图 f026：OpenRouter全球聚合模型广场-筛选免费档试水</figcaption></figure>
+<ul>
+<li><strong>Ollama（纯本地离线免费）</strong>：如果你的电脑内存有 16GB 以上，又有一批极度私密、绝不想发给任何云端服务器的个人笔记或财务草稿，可以直接装 Ollama 把开源模型下载到自己硬盘里跑，断网都能对话，彻底零月租、零外发</li>
+</ul>
+<figure class="fig-card" data-src="assets/f027-第02册-Ollama纯本地离线大模型-断网零月租保护隐私.webp" data-cap="图 f027：Ollama纯本地离线大模型-断网零月租保护隐私"><img loading="lazy" src="assets/f027-第02册-Ollama纯本地离线大模型-断网零月租保护隐私.webp" alt="图 f027：Ollama纯本地离线大模型-断网零月租保护隐私" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f027</span>图 f027：Ollama纯本地离线大模型-断网零月租保护隐私</figcaption></figure>
+<h2>四、给纯新手的三条选型与省钱铁律</h2>
+<ol>
+<li><strong>不想办海外卡、只想花十块钱先体验</strong>：直接注册 DeepSeek 或智谱 GLM 充 10 元拿一个接口密钥，配合第 03 册装 OpenCode 接进 Orca</li>
+<li><strong>已经有 ChatGPT Plus、Claude Pro 或谷歌账号</strong>：什么新会员都不用买，直接用你手头现成的账号进第 03 册安装对应命令行工具</li>
+<li><strong>三条保命底线</strong>：坚决不碰第三方低价共享号和野鸡中转站（极易封号且存在文档泄露风险）；先跑熟一家再开第二家；用按量接口时务必去官网后台把每月消费上限设成 5 到 10 美元，睡着觉也不会被跑飞的任务扣爆账单</li>
+</ol>
+<h2>五、延伸阅读：各厂商与 Orca 接入官方直达表</h2>
+<div class="tbl-wrap"><table>
+<tr><th>延伸主题</th><th>官方一手链接</th><th>什么时候点进去查</th></tr>
+<tr><td>Orca 兼容的全部 45+ 智能体清单</td><td><a href="https://orca.dev/docs/agents/supported-agents" target="_blank" rel="noopener">Supported Agents</a></td><td>想核对自己常用的某款小众 AI 工具能不能接进 Orca</td></tr>
+<tr><td>Claude Code 进阶安装与配置层级</td><td><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code Docs</a></td><td>需要查全局规则与项目规则优先级或排错安装参数</td></tr>
+<tr><td>Orca 官方 Claude Code 接入指南</td><td><a href="https://orca.dev/docs/agents/claude-code" target="_blank" rel="noopener">Claude Code in Orca</a></td><td>核对聊天模式、状态检测与授权细节</td></tr>
+<tr><td>Orca 官方 Codex 接入与热切换</td><td><a href="https://orca.dev/docs/agents/codex" target="_blank" rel="noopener">Codex in Orca</a></td><td>需要配双号限流热切换或审批级别</td></tr>
+<tr><td>Orca 官方 Antigravity 接入指南</td><td><a href="https://orca.dev/docs/agents/antigravity-cli" target="_blank" rel="noopener">Antigravity CLI Setup</a></td><td>使用谷歌 Antigravity 多账号与长上下文能力</td></tr>
+<tr><td>已有 Cursor / Hermes 订阅直接复用</td><td><a href="https://orca.dev/docs/agents/cursor-cli" target="_blank" rel="noopener">Cursor CLI in Orca</a></td><td>已经买了 Cursor 订阅不想浪费、想并排收进 Orca 管理</td></tr>
+</table></div>
+<p>选定你的第一家底层模型之后，马上翻开第 03 册，跟着图文一步步把电脑地基、底层 AI 和 Orca 全部装好</p>
+<hr>
+<p>上一册：<a href="#ch-01" onclick="showChapter('ch-01');return false;">第 01 册：零基础概念扫盲与 Orca 定位全景</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-03" onclick="showChapter('ch-03');return false;">第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手</a></p></article><article class="chapter" id="ch-03" data-title="第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手"><h1>第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手</h1>
+<p>如果你长这么大从来没打开过电脑的「终端（黑框命令窗口）」，这一册就是专门为你写的。下面全部按「点哪里、输什么、看到什么字样算成功」拆成 4 个傻瓜步骤，全程不用懂任何代码原理，10 分钟内把电脑地基、底层 AI 和 Orca 全部装完</p>
+<h2>第 1 步：先花 10 秒查清你的电脑芯片（防止下错安装包）</h2>
+<ul>
+<li><strong>Mac 用户</strong>：点屏幕最左上角的苹果图标，选「关于本机」，看「芯片 / 处理器」这一行——写着 <code>Apple M1 / M2 / M3 / M4</code> 的就是 <strong>Apple Silicon（ARM64）</strong>，写着 <code>Intel</code> 的就是 <strong>Intel（x64）</strong></li>
+<li><strong>Windows 用户</strong>：绝大多数家用和办公笔记本都是 <strong>Windows 10/11 64 位（x64）</strong>；只有极少数新款高通骁龙轻薄本才是 ARM64</li>
+</ul>
+<p>顺便教你怎么打开「终端」：Mac 按 <code>Cmd+空格</code> 输入「终端」回车；Windows 点左下角开始菜单搜「PowerShell」打开。后面凡是让你复制的命令，贴进去按一下回车就行，屏幕滚动停下来重新出现光标就代表跑完了</p>
+<h2>第 2 步：装好三样最轻量的地基工具（Node.js、Homebrew、Git）</h2>
+<p>这三样都是全球最通用的免费开源基础组件，装完之后几乎所有主流 AI 命令行工具都能一行装通：</p>
+<h3>1. 安装 Node.js（认准绿色 LTS 长期支持版）</h3>
+<p>打开中文官网 <code>nodejs.org/zh-cn</code>，直接下载标有 <strong>LTS（长期支持版）</strong> 的安装包，双击一路点「继续 / 下一步」装完就行。千万别去点旁边的最新实验版（Current），老版本才最稳</p>
+<figure class="fig-card" data-src="assets/f028-第03册-装机前置1-Node-js中文官网首页认准LTS长期支持版.webp" data-cap="图 f028：装机前置1-Node.js中文官网首页认准LTS长期支持版"><img loading="lazy" src="assets/f028-第03册-装机前置1-Node-js中文官网首页认准LTS长期支持版.webp" alt="图 f028：装机前置1-Node.js中文官网首页认准LTS长期支持版" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f028</span>图 f028：装机前置1-Node.js中文官网首页认准LTS长期支持版</figcaption></figure>
+<figure class="fig-card" data-src="assets/f029-第03册-装机前置1-Node-js中文全平台安装包下载页.webp" data-cap="图 f029：装机前置1-Node.js中文全平台安装包下载页"><img loading="lazy" src="assets/f029-第03册-装机前置1-Node-js中文全平台安装包下载页.webp" alt="图 f029：装机前置1-Node.js中文全平台安装包下载页" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f029</span>图 f029：装机前置1-Node.js中文全平台安装包下载页</figcaption></figure>
+<p>装完打开终端输入 <code>node -v</code> 回车，只要屏幕弹出一串 <code>v22.x.x</code> 或 <code>v24.x.x</code> 这样的版本号，就说明 Node.js 已经彻底装好了</p>
+<h3>2. Mac 用户选装软件管家 Homebrew（一行命令省去以后找安装包）</h3>
+<p>Mac 朋友打开中文官网 <code>brew.sh/zh-cn/</code>，把页面正中间那一行安装命令完整复制贴进终端回车，按提示输入开机密码（输密码时屏幕不会显示星号，盲打完直接回车）等待几分钟即可装完</p>
+<figure class="fig-card" data-src="assets/f030-第03册-装机前置2-Mac软件管家Homebrew中文官网.webp" data-cap="图 f030：装机前置2-Mac软件管家Homebrew中文官网"><img loading="lazy" src="assets/f030-第03册-装机前置2-Mac软件管家Homebrew中文官网.webp" alt="图 f030：装机前置2-Mac软件管家Homebrew中文官网" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f030</span>图 f030：装机前置2-Mac软件管家Homebrew中文官网</figcaption></figure>
+<h3>3. 安装 Git（就算不写代码也强烈建议装，它是红绿对比和一键撤销的底座）</h3>
+<p>很多人听到 Git 就以为是程序员专用。其实在 Orca 里，你想看清「AI 刚才到底把我的文章删了哪句话、改了哪几个字」，以及不满意时单段一键撤销，底层靠的就是 Git。打开 <code>git-scm.com/install/</code> 按你的系统挑对应入口安装即可：</p>
+<figure class="fig-card" data-src="assets/f031-第03册-装机前置3-Git官方全平台下载总入口.webp" data-cap="图 f031：装机前置3-Git官方全平台下载总入口"><img loading="lazy" src="assets/f031-第03册-装机前置3-Git官方全平台下载总入口.webp" alt="图 f031：装机前置3-Git官方全平台下载总入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f031</span>图 f031：装机前置3-Git官方全平台下载总入口</figcaption></figure>
+<ul>
+<li><strong>Mac 最省事装法</strong>：在终端输入 <code>brew install git</code> 或 <code>xcode-select --install</code> 回车即可</li>
+<li><strong>Windows 最省事装法</strong>：点开 Windows 安装页下载 64 位安装包，全部按默认选项一路点「Next」装完</li>
+</ul>
+<figure class="fig-card" data-src="assets/f032-第03册-Git-macOS官方安装指引.webp" data-cap="图 f032：Git macOS官方安装指引"><img loading="lazy" src="assets/f032-第03册-Git-macOS官方安装指引.webp" alt="图 f032：Git macOS官方安装指引" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f032</span>图 f032：Git macOS官方安装指引</figcaption></figure>
+<figure class="fig-card" data-src="assets/f033-第03册-Git-Windows官方安装包下载页.webp" data-cap="图 f033：Git Windows官方安装包下载页"><img loading="lazy" src="assets/f033-第03册-Git-Windows官方安装包下载页.webp" alt="图 f033：Git Windows官方安装包下载页" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f033</span>图 f033：Git Windows官方安装包下载页</figcaption></figure>
+<h2>第 3 步：安装并登录你在第 02 册选好的那一家底层 AI</h2>
+<p>记住一个顺序：<strong>先在终端里装好并登通你选的那一家 AI，再去打开 Orca，这样 Orca 一启动就能自动认出它，免去手动配路径的麻烦</strong>。按你在第 02 册拍板的路线，任选其中一行复制进终端执行即可：</p>
+<div class="tbl-wrap"><table>
+<tr><th>你选的路线</th><th>终端安装命令（复制一行回车）</th><th>首次登录与验收方法</th></tr>
+<tr><td>国内直连十元练手（OpenCode）</td><td><code>npm install -g opencode-ai</code></td><td>终端输入 <code>opencode</code>，按中文或英文提示填入 DeepSeek / 智谱 / Kimi 密钥，能回复你好即通过</td></tr>
+<tr><td>Claude Pro 订阅（Claude Code）</td><td><code>npm install -g @anthropic-ai/claude-code</code></td><td>终端输入 <code>claude</code>，自动弹浏览器登录你的官方 Claude 账号，能正常回话即通过</td></tr>
+<tr><td>ChatGPT Plus 订阅（Codex）</td><td><code>npm install -g @openai/codex</code></td><td>终端输入 <code>codex</code>，按提示登录官方 OpenAI 账号，能正常回话即通过</td></tr>
+<tr><td>谷歌免费体验（Gemini CLI）</td><td><code>npm install -g @google/gemini-cli</code></td><td>终端输入 <code>gemini</code>，自动弹浏览器登录谷歌账号，能正常回话即通过</td></tr>
+<tr><td>纯本地断网免费（Ollama）</td><td>去 <code>ollama.com/download</code> 下载安装包双击装好</td><td>终端输入 <code>ollama run qwen2.5:7b</code> 拉取模型，能离线对话后再用 OpenCode 接入 Orca</td></tr>
+</table></div>
+<p>如果跑 <code>npm install -g</code> 时碰到「权限不足（EACCES）」报错，不要慌，Mac 在命令最前面加一个 <code>sudo </code> 再回车输开机密码；如果网络卡住下载不动，核对一下自己的网络代理设置再重试一遍</p>
+<h2>第 4 步：下载并安装主角 Orca 桌面端</h2>
+<p>打开 Orca 官方下载页 <code>orca.dev/download</code>，按第 1 步查好的电脑芯片点对应安装包：</p>
+<ul>
+<li><strong>Mac 用户</strong>：下载 Apple Silicon（M1 至 M4）或 Intel 对应的 <code>.dmg</code> 文件，双击打开后把 Orca 图标拖进旁边的「应用程序（Applications）」文件夹；习惯用 Homebrew 的也可以直接在终端运行 <code>brew install --cask stablyai/orca/orca</code></li>
+<li><strong>Windows / Linux 用户</strong>：直接点击下方对应的 Windows 安装包或 Linux AppImage 下载运行即可</li>
+</ul>
+<figure class="fig-card" data-src="assets/f034-第03册-下载主角Orca-官方全平台安装包选择页.webp" data-cap="图 f034：下载主角Orca-官方全平台安装包选择页"><img loading="lazy" src="assets/f034-第03册-下载主角Orca-官方全平台安装包选择页.webp" alt="图 f034：下载主角Orca-官方全平台安装包选择页" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f034</span>图 f034：下载主角Orca-官方全平台安装包选择页</figcaption></figure>
+<figure class="fig-card" data-src="assets/f035-第03册-Orca官方下载页下部-Windows与Linux版本说明.webp" data-cap="图 f035：Orca官方下载页下部-Windows与Linux版本说明"><img loading="lazy" src="assets/f035-第03册-Orca官方下载页下部-Windows与Linux版本说明.webp" alt="图 f035：Orca官方下载页下部-Windows与Linux版本说明" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f035</span>图 f035：Orca官方下载页下部-Windows与Linux版本说明</figcaption></figure>
+<p>Mac 首次打开从官网下载的开源软件时，如果系统弹出「无法验证开发者」提示，去「系统设置 - 隐私与安全性」往下滚找到提示栏点一下「仍要打开」即可正常放行</p>
+<p>所有底座和软件全部装齐了！下一册（第 04 册），我们带你直接看<strong>从未登录过账号的纯净空白环境首次启动全过程</strong>，4 步向导该点哪、英文怎么一秒切中文、哪颗保命开关必须立刻关掉，全部 1 对 1 实拍演示</p>
+<hr>
+<p>上一册：<a href="#ch-02" onclick="showChapter('ch-02');return false;">第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-04" onclick="showChapter('ch-04');return false;">第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置</a></p></article><article class="chapter" id="ch-04" data-title="第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置"><h1>第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置</h1>
+<p>很多教程截图都是作者用了大半年之后的老工作台，满屏密密麻麻的项目和自定义插件，纯新手第一次双击打开 Orca 看到的画面根本对不上号。这一册我们专门在<strong>纯隔离的空白环境</strong>里拉起了一套从未登录过账号、从未建过项目的全新 Orca，从第 1 秒蹦出来的 4 步欢迎向导一直拍到进入主界面，把每一个要点的按钮和保命开关全部标清</p>
+<h2>一、第 1 步欢迎向导（1/4）：先切简体中文，再选「聊天界面」</h2>
+<p>第一次双击打开 Orca，会弹出全屏居中的 4 步初始化向导。先看默认识别到中文系统时的第 1 步画面——系统默认帮你勾选好了左侧的<strong>「聊天界面（推荐）」</strong>，纯新手直接保持这个选项就行，完全不用面对右侧吓人的黑框终端</p>
+<figure class="fig-card" data-src="assets/f036-第04册-首次启动欢迎向导1-4-选聊天界面还是终端.webp" data-cap="图 f036：首次启动欢迎向导1-4-选聊天界面还是终端"><img loading="lazy" src="assets/f036-第04册-首次启动欢迎向导1-4-选聊天界面还是终端.webp" alt="图 f036：首次启动欢迎向导1-4-选聊天界面还是终端" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f036</span>图 f036：首次启动欢迎向导1-4-选聊天界面还是终端</figcaption></figure>
+<p>如果你的电脑系统是英文环境，或者一打开蹦出来的是满屏英文 <code>How do you want to work with agents?</code>，<strong>千万别慌、也别自己去网上找来路不明的汉化补丁</strong>。Orca 原生自带完整的简体中文界面，认准右上角的 <code>Language</code> 图标点一下，就能直接切回中文：</p>
+<figure class="fig-card" data-src="assets/f037-第04册-纯英文系统首次打开对照-先认右上Language一键切中文.webp" data-cap="图 f037：纯英文系统首次打开对照-先认右上Language一键切中文"><img loading="lazy" src="assets/f037-第04册-纯英文系统首次打开对照-先认右上Language一键切中文.webp" alt="图 f037：纯英文系统首次打开对照-先认右上Language一键切中文" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f037</span>图 f037：纯英文系统首次打开对照-先认右上Language一键切中文</figcaption></figure>
+<p>点开右上角 <code>Language</code> 之后会弹出居中的语言选择框：直接点中「中文（简体）Chinese · your device」这一行，再点右下角黑色确认按钮，整套界面立刻变成简体中文，连重启软件都不用</p>
+<figure class="fig-card" data-src="assets/f038-第04册-首次启动语言弹窗-内置简体中文免装汉化包.webp" data-cap="图 f038：首次启动语言弹窗-内置简体中文免装汉化包"><img loading="lazy" src="assets/f038-第04册-首次启动语言弹窗-内置简体中文免装汉化包.webp" alt="图 f038：首次启动语言弹窗-内置简体中文免装汉化包" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f038</span>图 f038：首次启动语言弹窗-内置简体中文免装汉化包</figcaption></figure>
+<figure class="fig-card" data-src="assets/f039-第04册-选中简体中文生效状态-点继续进入下一步.webp" data-cap="图 f039：选中简体中文生效状态-点继续进入下一步"><img loading="lazy" src="assets/f039-第04册-选中简体中文生效状态-点继续进入下一步.webp" alt="图 f039：选中简体中文生效状态-点继续进入下一步" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f039</span>图 f039：选中简体中文生效状态-点继续进入下一步</figcaption></figure>
+<p>切完中文、确认左侧「聊天界面」处于勾选状态后，点右下角黑色「继续」按钮进入第 2 步</p>
+<h2>二、第 2 步欢迎向导（2/4）：选默认 AI + 必须立刻关掉「Yolo 模式」</h2>
+<p>第 2 步是整套初始化里<strong>最重要、最保命的一屏</strong>。Orca 会自动扫描你电脑里在第 03 册装好的底层 AI 工具（比如 Codex、Claude Code、Antigravity、OpenCode），点开下方「再显示 41 个智能体」还能看到全部兼容清单</p>
+<p><strong>新手保命红线：盯紧底部那个「Yolo 模式」开关！</strong> 部分新版本默认会把 Yolo 模式打开——它的意思是「允许 AI 不经过你同意就直接改文件、跑命令」。刚上手阶段务必先把它右侧的开关<strong>点成关闭状态</strong>，让所有修改和危险命令都先弹窗问你「同不同意」，安全感直接拉满</p>
+<figure class="fig-card" data-src="assets/f040-第04册-首次向导2-4实操-选默认AI并关掉Yolo模式保命.webp" data-cap="图 f040：首次向导2-4实操-选默认AI并关掉Yolo模式保命"><img loading="lazy" src="assets/f040-第04册-首次向导2-4实操-选默认AI并关掉Yolo模式保命.webp" alt="图 f040：首次向导2-4实操-选默认AI并关掉Yolo模式保命" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f040</span>图 f040：首次向导2-4实操-选默认AI并关掉Yolo模式保命</figcaption></figure>
+<p>选好你的默认主力 AI、确认关掉 Yolo 模式后，点右下角「继续」进入第 3 步</p>
+<h2>三、第 3 步与第 4 步向导（3/4 与 4/4）：挑护眼主题与开启完成提醒</h2>
+<ul>
+<li><strong>第 3 步（外观主题）</strong>：颜色模式建议保持「系统 · 跟随系统」（白天浅色护眼、晚上自动切深色），下方直接点选内置的 Orca 浅色、GitHub 或 VS Code 配色卡片，随时都能在设置里换</li>
+</ul>
+<figure class="fig-card" data-src="assets/f041-第04册-首次向导3-4-浅色深色外观与内置配色主题挑选.webp" data-cap="图 f041：首次向导3-4-浅色深色外观与内置配色主题挑选"><img loading="lazy" src="assets/f041-第04册-首次向导3-4-浅色深色外观与内置配色主题挑选.webp" alt="图 f041：首次向导3-4-浅色深色外观与内置配色主题挑选" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f041</span>图 f041：首次向导3-4-浅色深色外观与内置配色主题挑选</figcaption></figure>
+<ul>
+<li><strong>第 4 步（桌面通知）</strong>：强烈建议打开系统通知并点一次「发送测试通知」听一声提示音。以后让 AI 跑几分钟的长文整理或脚本任务时，你可以放心切出去回微信或喝杯水，它干完活或者卡在权限审批时会自动响铃叫你回来</li>
+</ul>
+<figure class="fig-card" data-src="assets/f042-第04册-首次向导4-4-允许桌面通知与提醒音效配置.webp" data-cap="图 f042：首次向导4-4-允许桌面通知与提醒音效配置"><img loading="lazy" src="assets/f042-第04册-首次向导4-4-允许桌面通知与提醒音效配置.webp" alt="图 f042：首次向导4-4-允许桌面通知与提醒音效配置" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f042</span>图 f042：首次向导4-4-允许桌面通知与提醒音效配置</figcaption></figure>
+<h2>四、首次进入主界面：看懂三步引导气泡、首次信任提示与两个万能入口</h2>
+<p>点完第 4 步「继续」，你就正式进入 Orca 主界面了。第一次进来屏幕上会弹出几张新手引导卡片，别被它们吓到，30 秒认清每个卡片在说什么：</p>
+<ol>
+<li><strong>顶部 1/3 引导与首次目录信任提示</strong>：顶栏 <code>+</code> 号下方会提示「从这里启动新智能体」，随时可以并排多开对话、终端或内置浏览器；如果中间终端出现 <code>Trust this folder?</code>（是否信任此文件夹），只要确认路径是你自己新建的干净测试目录，直接按回车选 <code>1. Trust and continue</code> 放行即可；同时注意左侧工位卡片会立刻亮起琥珀色「需要你」提醒，养成先处理「需要你」的好习惯就不会卡壳</li>
+</ol>
+<figure class="fig-card" data-src="assets/f043-第04册-首次进主界面-顶部加号1-3引导与首次信任文件夹.webp" data-cap="图 f043：首次进主界面-顶部加号1-3引导与首次信任文件夹"><img loading="lazy" src="assets/f043-第04册-首次进主界面-顶部加号1-3引导与首次信任文件夹.webp" alt="图 f043：首次进主界面-顶部加号1-3引导与首次信任文件夹" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f043</span>图 f043：首次进主界面-顶部加号1-3引导与首次信任文件夹</figcaption></figure>
+<ol>
+<li><strong>2/3 分屏引导与卡片显示自定义</strong>：点完下一步会提示按 <code>Cmd+D</code> 可以左右分屏并排对照，最右侧就是当前工作区的文件资源管理器；中间弹出的「Customize your cards」气泡让你勾选左侧工位卡片要不要显示路径、端口和备注，选完点黑色「Got it」收起即可</li>
+</ol>
+<figure class="fig-card" data-src="assets/f044-第04册-首次进主界面-2-3分屏引导与右侧文件树初识.webp" data-cap="图 f044：首次进主界面-2-3分屏引导与右侧文件树初识"><img loading="lazy" src="assets/f044-第04册-首次进主界面-2-3分屏引导与右侧文件树初识.webp" alt="图 f044：首次进主界面-2-3分屏引导与右侧文件树初识" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f044</span>图 f044：首次进主界面-2-3分屏引导与右侧文件树初识</figcaption></figure>
+<figure class="fig-card" data-src="assets/f045-第04册-首次信任目录提示与工作区卡片自定义气泡.webp" data-cap="图 f045：首次信任目录提示与工作区卡片自定义气泡"><img loading="lazy" src="assets/f045-第04册-首次信任目录提示与工作区卡片自定义气泡.webp" alt="图 f045：首次信任目录提示与工作区卡片自定义气泡" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f045</span>图 f045：首次信任目录提示与工作区卡片自定义气泡</figcaption></figure>
+<ol>
+<li><strong>最后记住两个永远不会让你迷路的万能入口</strong>：</li>
+</ol>
+<ul>
+<li>左上角<strong>「入门清单」</strong>：随时点开核对还有哪项新手能力没配齐，熟悉之后点右侧「隐藏」就能收得干干净净</li>
+<li>左上角<strong>「搜索」或直接按 <code>Cmd+K</code>（Windows 按 <code>Ctrl+K</code>）</strong>：全局万能跳转框，输入两三个中文关键词，一秒直达历史对话、项目文件或某个具体设置页</li>
+</ul>
+<figure class="fig-card" data-src="assets/f046-第04册-左侧入门清单-实时追踪新手8项上手进度.webp" data-cap="图 f046：左侧入门清单-实时追踪新手8项上手进度"><img loading="lazy" src="assets/f046-第04册-左侧入门清单-实时追踪新手8项上手进度.webp" alt="图 f046：左侧入门清单-实时追踪新手8项上手进度" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f046</span>图 f046：左侧入门清单-实时追踪新手8项上手进度</figcaption></figure>
+<figure class="fig-card" data-src="assets/f047-第04册-全局搜索弹窗Cmd-K-一秒直达旧对话文件与设置项.webp" data-cap="图 f047：全局搜索弹窗Cmd+K-一秒直达旧对话文件与设置项"><img loading="lazy" src="assets/f047-第04册-全局搜索弹窗Cmd-K-一秒直达旧对话文件与设置项.webp" alt="图 f047：全局搜索弹窗Cmd+K-一秒直达旧对话文件与设置项" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f047</span>图 f047：全局搜索弹窗Cmd+K-一秒直达旧对话文件与设置项</figcaption></figure>
+<p>走完这 4 步向导，你的 Orca 已经处于干净、中文、安全可控的最佳起步状态。下一册（第 05 册），我们把左下角小齿轮里的<strong>全部 37 页中文设置</strong>分成「必改 3 页、高频提效、进阶联动、保持默认」四批逐页体检，让你以后再也不会对密密麻麻的设置菜单发怵</p>
+<hr>
+<p>上一册：<a href="#ch-03" onclick="showChapter('ch-03');return false;">第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-05" onclick="showChapter('ch-05');return false;">第 05 册：全部 37 页中文设置体检与必改避坑清单</a></p></article><article class="chapter" id="ch-05" data-title="第 05 册：全部 37 页中文设置体检与必改避坑清单"><h1>第 05 册：全部 37 页中文设置体检与必改避坑清单</h1>
+<p>点开 Orca 左下角小齿轮（或直接按 <code>Cmd+,</code>）进入「设置」后，很多新手一眼看到左侧三十多项菜单就会发懵：哪些必须改？哪些乱改会出大事？这一册我们在纯隔离空白环境里，把<strong>全部 37 个中文设置页加 5 个核心交互展开态（共 42 张无弹窗纯净实拍图）</strong>按轻重缓急拆成四批——刚装完你只需要花 5 分钟改完第一批 3 页，其余全部当字典按需翻查就行</p>
+<h2>第一批：刚装完 5 分钟内必须立刻核对的 3 页（保命防踩坑）</h2>
+<h3>1. 外观：切简体中文、调字体与全局缩放</h3>
+<p>如果首次向导没切中文，或者觉得屏幕字太小看久了累眼睛，第一时间进「外观」：找到蓝框标出的「语言」下拉项选「中文（简体）」，下方直接调用户界面缩放比例和浅深色主题</p>
+<figure class="fig-card" data-src="assets/f048-第05册-必改1-外观设置页-切简体中文调缩放与字体.webp" data-cap="图 f048：必改1-外观设置页-切简体中文调缩放与字体"><img loading="lazy" src="assets/f048-第05册-必改1-外观设置页-切简体中文调缩放与字体.webp" alt="图 f048：必改1-外观设置页-切简体中文调缩放与字体" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f048</span>图 f048：必改1-外观设置页-切简体中文调缩放与字体</figcaption></figure>
+<h3>2. 代理：全软件最关键的一页，把默认权限改回「请求批准」</h3>
+<p>这一页同时管三件大事：新开智能体默认用聊天界面还是黑框终端、默认调用哪家 AI，以及<strong>默认权限级别</strong>。往下滚点开「权限」下拉菜单，纯新手务必把「完全访问」果断改成<strong>「请求批准」</strong>——以后 AI 每次准备修改硬盘文件或跑高风险命令都会先问你点头。注意：改完默认权限只作用于后面新建的对话，老窗口不受影响</p>
+<figure class="fig-card" data-src="assets/f049-第05册-必改2-代理设置页-默认打开方式与默认AI配置.webp" data-cap="图 f049：必改2-代理设置页-默认打开方式与默认AI配置"><img loading="lazy" src="assets/f049-第05册-必改2-代理设置页-默认打开方式与默认AI配置.webp" alt="图 f049：必改2-代理设置页-默认打开方式与默认AI配置" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f049</span>图 f049：必改2-代理设置页-默认打开方式与默认AI配置</figcaption></figure>
+<figure class="fig-card" data-src="assets/f050-第05册-必改2展开-点开默认权限下拉框把完全访问改回请求批准.webp" data-cap="图 f050：必改2展开-点开默认权限下拉框把完全访问改回请求批准"><img loading="lazy" src="assets/f050-第05册-必改2展开-点开默认权限下拉框把完全访问改回请求批准.webp" alt="图 f050：必改2展开-点开默认权限下拉框把完全访问改回请求批准" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f050</span>图 f050：必改2展开-点开默认权限下拉框把完全访问改回请求批准</figcaption></figure>
+<h3>3. 隐私与遥测：关闭匿名数据上报</h3>
+<p>装完软件把「共享匿名使用数据」开关拨到关闭，让你的本地操作记录尽可能只留在自己的电脑硬盘里</p>
+<figure class="fig-card" data-src="assets/f051-第05册-必改3-隐私与遥测设置页-关闭匿名统计上报.webp" data-cap="图 f051：必改3-隐私与遥测设置页-关闭匿名统计上报"><img loading="lazy" src="assets/f051-第05册-必改3-隐私与遥测设置页-关闭匿名统计上报.webp" alt="图 f051：必改3-隐私与遥测设置页-关闭匿名统计上报" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f051</span>图 f051：必改3-隐私与遥测设置页-关闭匿名统计上报</figcaption></figure>
+<h2>第二批：用熟练后最值得配的 12 页高频提效设置</h2>
+<p>第一周跑通基础写稿和问答后，第二周按需把下面这批设置配齐，日常效率会直接上一个台阶：</p>
+<ul>
+<li><strong>MCP 服务器与一键添加弹窗</strong>：点进「MCP 服务器」不仅能一键接管电脑里已配好的外部工具，点「添加服务器」还能从官方内置的 21 个高频连接器（GitHub、Vercel、Notion、Linear 等）里直接一键挂载，或点右上「+ 自定义服务器」接自己的本地工具</li>
+</ul>
+<figure class="fig-card" data-src="assets/f052-第05册-提效页-MCP服务器-统一给各家AI插上外部工具.webp" data-cap="图 f052：提效页-MCP服务器-统一给各家AI插上外部工具"><img loading="lazy" src="assets/f052-第05册-提效页-MCP服务器-统一给各家AI插上外部工具.webp" alt="图 f052：提效页-MCP服务器-统一给各家AI插上外部工具" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f052</span>图 f052：提效页-MCP服务器-统一给各家AI插上外部工具</figcaption></figure>
+<figure class="fig-card" data-src="assets/f053-第05册-提效页展开-添加MCP服务器弹窗-21个常用服务一键接入.webp" data-cap="图 f053：提效页展开-添加MCP服务器弹窗-21个常用服务一键接入"><img loading="lazy" src="assets/f053-第05册-提效页展开-添加MCP服务器弹窗-21个常用服务一键接入.webp" alt="图 f053：提效页展开-添加MCP服务器弹窗-21个常用服务一键接入" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f053</span>图 f053：提效页展开-添加MCP服务器弹窗-21个常用服务一键接入</figcaption></figure>
+<ul>
+<li><strong>AI 提供商账户、聊天界面与输入编辑</strong>：多账号用户在「AI 提供商账户」集中管理登录态与 Codex 热切换；「聊天界面」用来切换每家智能体默认走聊天还是命令行、调整文字对比度；「输入与编辑」则控制中键粘贴与输入习惯</li>
+</ul>
+<figure class="fig-card" data-src="assets/f054-第05册-提效页-AI提供商账户-多账号管理与Codex热切换.webp" data-cap="图 f054：提效页-AI提供商账户-多账号管理与Codex热切换"><img loading="lazy" src="assets/f054-第05册-提效页-AI提供商账户-多账号管理与Codex热切换.webp" alt="图 f054：提效页-AI提供商账户-多账号管理与Codex热切换" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f054</span>图 f054：提效页-AI提供商账户-多账号管理与Codex热切换</figcaption></figure>
+<figure class="fig-card" data-src="assets/f055-第05册-提效页-聊天界面-调教AI回复气泡与代码展示样式.webp" data-cap="图 f055：提效页-聊天界面-调教AI回复气泡与代码展示样式"><img loading="lazy" src="assets/f055-第05册-提效页-聊天界面-调教AI回复气泡与代码展示样式.webp" alt="图 f055：提效页-聊天界面-调教AI回复气泡与代码展示样式" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f055</span>图 f055：提效页-聊天界面-调教AI回复气泡与代码展示样式</figcaption></figure>
+<figure class="fig-card" data-src="assets/f056-第05册-提效页-输入与编辑-自定义发送键与编辑器习惯.webp" data-cap="图 f056：提效页-输入与编辑-自定义发送键与编辑器习惯"><img loading="lazy" src="assets/f056-第05册-提效页-输入与编辑-自定义发送键与编辑器习惯.webp" alt="图 f056：提效页-输入与编辑-自定义发送键与编辑器习惯" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f056</span>图 f056：提效页-输入与编辑-自定义发送键与编辑器习惯</figcaption></figure>
+<ul>
+<li><strong>语音输入与桌面通知</strong>：在「语音」里下载一套免费本地离线语音模型（推荐 Whisper Large v3 Turbo 或 SenseVoice），以后按 <code>Cmd+E</code> 直接开口说长需求，音频绝不离开本机；在「通知」里保留「智能体任务完成」和「智能体需要输入」两项开关，跑长活不用死盯屏幕</li>
+</ul>
+<figure class="fig-card" data-src="assets/f057-第05册-提效页-语音输入-本地离线语音转文字免打字.webp" data-cap="图 f057：提效页-语音输入-本地离线语音转文字免打字"><img loading="lazy" src="assets/f057-第05册-提效页-语音输入-本地离线语音转文字免打字.webp" alt="图 f057：提效页-语音输入-本地离线语音转文字免打字" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f057</span>图 f057：提效页-语音输入-本地离线语音转文字免打字</figcaption></figure>
+<figure class="fig-card" data-src="assets/f058-第05册-提效页-通知设置-跑长任务时仅在完工或需审批时提醒.webp" data-cap="图 f058：提效页-通知设置-跑长任务时仅在完工或需审批时提醒"><img loading="lazy" src="assets/f058-第05册-提效页-通知设置-跑长任务时仅在完工或需审批时提醒.webp" alt="图 f058：提效页-通知设置-跑长任务时仅在完工或需审批时提醒" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f058</span>图 f058：提效页-通知设置-跑长任务时仅在完工或需审批时提醒</figcaption></figure>
+<ul>
+<li><strong>快捷键总表与实时搜索</strong>：完全不用死背组合键，进「快捷键」在顶部搜索框直接敲「浏览器」「对比」「工作区」这类中文词，一秒就能反查对应快捷键，还能按个人习惯改键</li>
+</ul>
+<figure class="fig-card" data-src="assets/f059-第05册-提效页-快捷键总表-全部高频动作一键查阅或改键.webp" data-cap="图 f059：提效页-快捷键总表-全部高频动作一键查阅或改键"><img loading="lazy" src="assets/f059-第05册-提效页-快捷键总表-全部高频动作一键查阅或改键.webp" alt="图 f059：提效页-快捷键总表-全部高频动作一键查阅或改键" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f059</span>图 f059：提效页-快捷键总表-全部高频动作一键查阅或改键</figcaption></figure>
+<figure class="fig-card" data-src="assets/f060-第05册-提效页展开-快捷键实时搜索框一秒找功能键位.webp" data-cap="图 f060：提效页展开-快捷键实时搜索框一秒找功能键位"><img loading="lazy" src="assets/f060-第05册-提效页展开-快捷键实时搜索框一秒找功能键位.webp" alt="图 f060：提效页展开-快捷键实时搜索框一秒找功能键位" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f060</span>图 f060：提效页展开-快捷键实时搜索框一秒找功能键位</figcaption></figure>
+<ul>
+<li><strong>内置浏览器、统计与使用情况</strong>：在「浏览器」里管理内置网页工具和授权选项；每周打开一次「统计和使用情况」，一眼复盘各家模型的额度消耗与高频工位，心里有账不超支</li>
+</ul>
+<figure class="fig-card" data-src="assets/f061-第05册-提效页-内置浏览器-调整分屏预览与页面注释参数.webp" data-cap="图 f061：提效页-内置浏览器-调整分屏预览与页面注释参数"><img loading="lazy" src="assets/f061-第05册-提效页-内置浏览器-调整分屏预览与页面注释参数.webp" alt="图 f061：提效页-内置浏览器-调整分屏预览与页面注释参数" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f061</span>图 f061：提效页-内置浏览器-调整分屏预览与页面注释参数</figcaption></figure>
+<figure class="fig-card" data-src="assets/f062-第05册-提效页-统计与使用情况-按周复盘对话频次与用量.webp" data-cap="图 f062：提效页-统计与使用情况-按周复盘对话频次与用量"><img loading="lazy" src="assets/f062-第05册-提效页-统计与使用情况-按周复盘对话频次与用量.webp" alt="图 f062：提效页-统计与使用情况-按周复盘对话频次与用量" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f062</span>图 f062：提效页-统计与使用情况-按周复盘对话频次与用量</figcaption></figure>
+<ul>
+<li><strong>插件市场与从 GitHub 一键安装</strong>：拉到最底部进入「插件」，点右上「+ 添加插件」选「从 Git URL」就能直接贴入 GitHub 开源仓库地址（比如第 08 册要装的免费开源「对话审查看板」）一键安装</li>
+</ul>
+<figure class="fig-card" data-src="assets/f063-第05册-提效页-插件市场-安装主题编辑器与开源审查看板.webp" data-cap="图 f063：提效页-插件市场-安装主题编辑器与开源审查看板"><img loading="lazy" src="assets/f063-第05册-提效页-插件市场-安装主题编辑器与开源审查看板.webp" alt="图 f063：提效页-插件市场-安装主题编辑器与开源审查看板" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f063</span>图 f063：提效页-插件市场-安装主题编辑器与开源审查看板</figcaption></figure>
+<figure class="fig-card" data-src="assets/f064-第05册-提效页展开-点添加插件选择从GitHub地址一键安装.webp" data-cap="图 f064：提效页展开-点添加插件选择从GitHub地址一键安装"><img loading="lazy" src="assets/f064-第05册-提效页展开-点添加插件选择从GitHub地址一键安装.webp" alt="图 f064：提效页展开-点添加插件选择从GitHub地址一键安装" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f064</span>图 f064：提效页展开-点添加插件选择从GitHub地址一键安装</figcaption></figure>
+<h2>第三批：进阶自动化、多端联动与工作流设置（15 页，按需查阅）</h2>
+<p>等你开始搭建多岗位 AI 团队、玩定时任务或者两台电脑远程协同，再回头翻看下面这几组设置：</p>
+<ul>
+<li><strong>Bots、自动化、编排与计算机控制</strong>：这四页是 Orca 进阶自动化的总开关——「Bots」管全部常驻岗位助手，「自动化」管定时巡检总开关，「编排」管主控拆活派给多个子助手，「计算机控制」仅在需要 AI 操作其他原生桌面窗口时按需开启</li>
+</ul>
+<figure class="fig-card" data-src="assets/f065-第05册-进阶页-Bots全局设置-常驻岗位助手统一入口.webp" data-cap="图 f065：进阶页-Bots全局设置-常驻岗位助手统一入口"><img loading="lazy" src="assets/f065-第05册-进阶页-Bots全局设置-常驻岗位助手统一入口.webp" alt="图 f065：进阶页-Bots全局设置-常驻岗位助手统一入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f065</span>图 f065：进阶页-Bots全局设置-常驻岗位助手统一入口</figcaption></figure>
+<figure class="fig-card" data-src="assets/f066-第05册-进阶页-自动化设置-定时巡检任务的全局开关与默认项.webp" data-cap="图 f066：进阶页-自动化设置-定时巡检任务的全局开关与默认项"><img loading="lazy" src="assets/f066-第05册-进阶页-自动化设置-定时巡检任务的全局开关与默认项.webp" alt="图 f066：进阶页-自动化设置-定时巡检任务的全局开关与默认项" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f066</span>图 f066：进阶页-自动化设置-定时巡检任务的全局开关与默认项</figcaption></figure>
+<figure class="fig-card" data-src="assets/f067-第05册-进阶页-编排设置-主控AI拆分任务派给多个子助手.webp" data-cap="图 f067：进阶页-编排设置-主控AI拆分任务派给多个子助手"><img loading="lazy" src="assets/f067-第05册-进阶页-编排设置-主控AI拆分任务派给多个子助手.webp" alt="图 f067：进阶页-编排设置-主控AI拆分任务派给多个子助手" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f067</span>图 f067：进阶页-编排设置-主控AI拆分任务派给多个子助手</figcaption></figure>
+<figure class="fig-card" data-src="assets/f068-第05册-进阶页-计算机控制-允许AI后台读取辅助窗口界面.webp" data-cap="图 f068：进阶页-计算机控制-允许AI后台读取辅助窗口界面"><img loading="lazy" src="assets/f068-第05册-进阶页-计算机控制-允许AI后台读取辅助窗口界面.webp" alt="图 f068：进阶页-计算机控制-允许AI后台读取辅助窗口界面" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f068</span>图 f068：进阶页-计算机控制-允许AI后台读取辅助窗口界面</figcaption></figure>
+<ul>
+<li><strong>通用、Orca 账户、移动端配对与远程服务器</strong>：单机使用 Orca 完全不用登录「Orca 账户」；想用手机在外面看进度和点审批时再去「移动端」扫码配对；家里有台式机主力干活、出门带轻薄本遥控时，进「远程 Orca 服务器」点「+ 添加服务器」贴入配对地址即可打通</li>
+</ul>
+<figure class="fig-card" data-src="assets/f069-第05册-进阶页-通用设置-开机自启更新频率与默认编辑器.webp" data-cap="图 f069：进阶页-通用设置-开机自启更新频率与默认编辑器"><img loading="lazy" src="assets/f069-第05册-进阶页-通用设置-开机自启更新频率与默认编辑器.webp" alt="图 f069：进阶页-通用设置-开机自启更新频率与默认编辑器" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f069</span>图 f069：进阶页-通用设置-开机自启更新频率与默认编辑器</figcaption></figure>
+<figure class="fig-card" data-src="assets/f070-第05册-进阶页-Orca账户-无需登录即可完整使用本地功能.webp" data-cap="图 f070：进阶页-Orca账户-无需登录即可完整使用本地功能"><img loading="lazy" src="assets/f070-第05册-进阶页-Orca账户-无需登录即可完整使用本地功能.webp" alt="图 f070：进阶页-Orca账户-无需登录即可完整使用本地功能" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f070</span>图 f070：进阶页-Orca账户-无需登录即可完整使用本地功能</figcaption></figure>
+<figure class="fig-card" data-src="assets/f071-第05册-进阶页-移动端配对-手机App扫码远程查看进度与审批.webp" data-cap="图 f071：进阶页-移动端配对-手机App扫码远程查看进度与审批"><img loading="lazy" src="assets/f071-第05册-进阶页-移动端配对-手机App扫码远程查看进度与审批.webp" alt="图 f071：进阶页-移动端配对-手机App扫码远程查看进度与审批" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f071</span>图 f071：进阶页-移动端配对-手机App扫码远程查看进度与审批</figcaption></figure>
+<figure class="fig-card" data-src="assets/f072-第05册-进阶页-远程Orca服务器-配Tailscale两台电脑联动.webp" data-cap="图 f072：进阶页-远程Orca服务器-配Tailscale两台电脑联动"><img loading="lazy" src="assets/f072-第05册-进阶页-远程Orca服务器-配Tailscale两台电脑联动.webp" alt="图 f072：进阶页-远程Orca服务器-配Tailscale两台电脑联动" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f072</span>图 f072：进阶页-远程Orca服务器-配Tailscale两台电脑联动</figcaption></figure>
+<figure class="fig-card" data-src="assets/f073-第05册-进阶页展开-添加远程Orca服务器连接方式菜单.webp" data-cap="图 f073：进阶页展开-添加远程Orca服务器连接方式菜单"><img loading="lazy" src="assets/f073-第05册-进阶页展开-添加远程Orca服务器连接方式菜单.webp" alt="图 f073：进阶页展开-添加远程Orca服务器连接方式菜单" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f073</span>图 f073：进阶页展开-添加远程Orca服务器连接方式菜单</figcaption></figure>
+<ul>
+<li><strong>集成、产物、分享技能与分享链接管理</strong>：开发团队在「集成」里连 GitHub / GitLab；想把本地 Markdown 或网页生成在线只读链接给别人看时用到「产物」「分享技能」，所有曾经发出去的链接都可以在「分享链接」里统一查看或随时一键撤销</li>
+</ul>
+<figure class="fig-card" data-src="assets/f074-第05册-进阶页-集成设置-打通GitHub-Linear与外部服务.webp" data-cap="图 f074：进阶页-集成设置-打通GitHub、Linear与外部服务"><img loading="lazy" src="assets/f074-第05册-进阶页-集成设置-打通GitHub-Linear与外部服务.webp" alt="图 f074：进阶页-集成设置-打通GitHub、Linear与外部服务" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f074</span>图 f074：进阶页-集成设置-打通GitHub、Linear与外部服务</figcaption></figure>
+<figure class="fig-card" data-src="assets/f075-第05册-进阶页-产物设置-把本地文稿网页生成在线只读链接.webp" data-cap="图 f075：进阶页-产物设置-把本地文稿网页生成在线只读链接"><img loading="lazy" src="assets/f075-第05册-进阶页-产物设置-把本地文稿网页生成在线只读链接.webp" alt="图 f075：进阶页-产物设置-把本地文稿网页生成在线只读链接" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f075</span>图 f075：进阶页-产物设置-把本地文稿网页生成在线只读链接</figcaption></figure>
+<figure class="fig-card" data-src="assets/f076-第05册-进阶页-分享技能-把个人沉淀的SOP打包成技能复用.webp" data-cap="图 f076：进阶页-分享技能-把个人沉淀的SOP打包成技能复用"><img loading="lazy" src="assets/f076-第05册-进阶页-分享技能-把个人沉淀的SOP打包成技能复用.webp" alt="图 f076：进阶页-分享技能-把个人沉淀的SOP打包成技能复用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f076</span>图 f076：进阶页-分享技能-把个人沉淀的SOP打包成技能复用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f077-第05册-进阶页-分享链接管理-统一查看或随时撤销已外发链接.webp" data-cap="图 f077：进阶页-分享链接管理-统一查看或随时撤销已外发链接"><img loading="lazy" src="assets/f077-第05册-进阶页-分享链接管理-统一查看或随时撤销已外发链接.webp" alt="图 f077：进阶页-分享链接管理-统一查看或随时撤销已外发链接" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f077</span>图 f077：进阶页-分享链接管理-统一查看或随时撤销已外发链接</figcaption></figure>
+<ul>
+<li><strong>代理会话搜索、任务来源、快捷命令、macOS 权限与入门清单</strong>：开启「代理会话搜索」可按关键词搜回几天前的跨窗口讨论；「快捷命令」把高频长提示词存成斜杠指令；遇到语音没声或目录打不开，去「macOS 权限」一眼排查麦克风、辅助功能与完全磁盘访问授权</li>
+</ul>
+<figure class="fig-card" data-src="assets/f078-第05册-进阶页-代理会话搜索-按关键词检索历史跨窗口对话.webp" data-cap="图 f078：进阶页-代理会话搜索-按关键词检索历史跨窗口对话"><img loading="lazy" src="assets/f078-第05册-进阶页-代理会话搜索-按关键词检索历史跨窗口对话.webp" alt="图 f078：进阶页-代理会话搜索-按关键词检索历史跨窗口对话" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f078</span>图 f078：进阶页-代理会话搜索-按关键词检索历史跨窗口对话</figcaption></figure>
+<figure class="fig-card" data-src="assets/f079-第05册-进阶页-任务来源-接入外部工单系统的卡片列表.webp" data-cap="图 f079：进阶页-任务来源-接入外部工单系统的卡片列表"><img loading="lazy" src="assets/f079-第05册-进阶页-任务来源-接入外部工单系统的卡片列表.webp" alt="图 f079：进阶页-任务来源-接入外部工单系统的卡片列表" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f079</span>图 f079：进阶页-任务来源-接入外部工单系统的卡片列表</figcaption></figure>
+<figure class="fig-card" data-src="assets/f080-第05册-进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用.webp" data-cap="图 f080：进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用"><img loading="lazy" src="assets/f080-第05册-进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用.webp" alt="图 f080：进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f080</span>图 f080：进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f081-第05册-进阶页-macOS系统权限体检-排查通知麦克风与文件读写.webp" data-cap="图 f081：进阶页-macOS系统权限体检-排查通知麦克风与文件读写"><img loading="lazy" src="assets/f081-第05册-进阶页-macOS系统权限体检-排查通知麦克风与文件读写.webp" alt="图 f081：进阶页-macOS系统权限体检-排查通知麦克风与文件读写" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f081</span>图 f081：进阶页-macOS系统权限体检-排查通知麦克风与文件读写</figcaption></figure>
+<figure class="fig-card" data-src="assets/f082-第05册-进阶页-设置内入门清单入口-随时核对未完成初始化项.webp" data-cap="图 f082：进阶页-设置内入门清单入口-随时核对未完成初始化项"><img loading="lazy" src="assets/f082-第05册-进阶页-设置内入门清单入口-随时核对未完成初始化项.webp" alt="图 f082：进阶页-设置内入门清单入口-随时核对未完成初始化项" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f082</span>图 f082：进阶页-设置内入门清单入口-随时核对未完成初始化项</figcaption></figure>
+<h2>第四批：保命别乱动或纯开发者专用设置（7 页，纯新手直接保持默认）</h2>
+<ul>
+<li><strong>工作区清理（重点避坑）</strong>：<strong>切忌手滑打开自动清理规则</strong>，纯新手请把这里的自动删除开关全部保持关闭，防止软件把你搁置了几天的素材或草稿工作区自动清掉</li>
+</ul>
+<figure class="fig-card" data-src="assets/f083-第05册-保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除.webp" data-cap="图 f083：保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除"><img loading="lazy" src="assets/f083-第05册-保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除.webp" alt="图 f083：保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f083</span>图 f083：保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除</figcaption></figure>
+<ul>
+<li><strong>Git 和源代码控制、终端、手机模拟器、SSH 主机、高级、实验性</strong>：下面这 6 页全部面向重度程序员或运维场景，日常写作与通用办公 100% 保持出厂默认最稳定、绝不折腾</li>
+</ul>
+<figure class="fig-card" data-src="assets/f084-第05册-跳过保持默认-Git和源代码控制-非程序员无需改动.webp" data-cap="图 f084：跳过保持默认-Git和源代码控制-非程序员无需改动"><img loading="lazy" src="assets/f084-第05册-跳过保持默认-Git和源代码控制-非程序员无需改动.webp" alt="图 f084：跳过保持默认-Git和源代码控制-非程序员无需改动" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f084</span>图 f084：跳过保持默认-Git和源代码控制-非程序员无需改动</figcaption></figure>
+<figure class="fig-card" data-src="assets/f085-第05册-跳过保持默认-终端设置-Shell路径与等宽字体参数.webp" data-cap="图 f085：跳过保持默认-终端设置-Shell路径与等宽字体参数"><img loading="lazy" src="assets/f085-第05册-跳过保持默认-终端设置-Shell路径与等宽字体参数.webp" alt="图 f085：跳过保持默认-终端设置-Shell路径与等宽字体参数" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f085</span>图 f085：跳过保持默认-终端设置-Shell路径与等宽字体参数</figcaption></figure>
+<figure class="fig-card" data-src="assets/f086-第05册-跳过保持默认-手机模拟器-移动App开发者专用.webp" data-cap="图 f086：跳过保持默认-手机模拟器-移动App开发者专用"><img loading="lazy" src="assets/f086-第05册-跳过保持默认-手机模拟器-移动App开发者专用.webp" alt="图 f086：跳过保持默认-手机模拟器-移动App开发者专用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f086</span>图 f086：跳过保持默认-手机模拟器-移动App开发者专用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f087-第05册-跳过保持默认-SSH主机-连接远端Linux服务器专用.webp" data-cap="图 f087：跳过保持默认-SSH主机-连接远端Linux服务器专用"><img loading="lazy" src="assets/f087-第05册-跳过保持默认-SSH主机-连接远端Linux服务器专用.webp" alt="图 f087：跳过保持默认-SSH主机-连接远端Linux服务器专用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f087</span>图 f087：跳过保持默认-SSH主机-连接远端Linux服务器专用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f088-第05册-跳过保持默认-高级设置-底层缓存与诊断参数别乱改.webp" data-cap="图 f088：跳过保持默认-高级设置-底层缓存与诊断参数别乱改"><img loading="lazy" src="assets/f088-第05册-跳过保持默认-高级设置-底层缓存与诊断参数别乱改.webp" alt="图 f088：跳过保持默认-高级设置-底层缓存与诊断参数别乱改" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f088</span>图 f088：跳过保持默认-高级设置-底层缓存与诊断参数别乱改</figcaption></figure>
+<figure class="fig-card" data-src="assets/f089-第05册-跳过保持默认-实验性功能-未稳定测试开关求稳别乱开.webp" data-cap="图 f089：跳过保持默认-实验性功能-未稳定测试开关求稳别乱开"><img loading="lazy" src="assets/f089-第05册-跳过保持默认-实验性功能-未稳定测试开关求稳别乱开.webp" alt="图 f089：跳过保持默认-实验性功能-未稳定测试开关求稳别乱开" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f089</span>图 f089：跳过保持默认-实验性功能-未稳定测试开关求稳别乱开</figcaption></figure>
+<p>全部 37 页中文设置体检结束！想查某一项冷门底层参数含义，也可以直接翻官方完整字典：<a href="https://orca.dev/docs/reference/settings" target="_blank" rel="noopener">Settings Reference</a>。下一册（第 06 册），我们正式把文件放进工作区，带你吃透主界面五块区域、文件夹模式、工作区板，以及怎样用红绿差异对比逐行验货</p>
+<hr>
+<p>上一册：<a href="#ch-04" onclick="showChapter('ch-04');return false;">第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-06" onclick="showChapter('ch-06');return false;">第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货</a></p></article><article class="chapter" id="ch-06" data-title="第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货"><h1>第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货</h1>
+<p>配完基础设置，这一册带你真正上手干活。你会彻底搞明白四件决定日常体验的核心操作：主界面五块区域分别管什么、怎么用「工作区板」统筹全局、非程序员和程序员怎么选文件夹模式与 Git 工作树，以及 AI 改完文稿或代码后怎么用「红绿差异对比」三秒验货</p>
+<h2>一、一张图认清主界面五块区域与左侧四层结构</h2>
+<p>不管你同时开多少个项目和窗口，Orca 主界面永远是下面这五块固定布局：</p>
+<ol>
+<li><strong>最左侧固定导航栏（四层结构）</strong>：从上到下依次是「全局入口（搜索、入门清单、任务、自动化）」「Bots 常驻岗位列表」「项目与工作区列表」，以及最底部的「设置小齿轮与帮助问号」</li>
+<li><strong>顶部标签栏</strong>：同一个工作区里，可以像浏览器一样并排打开多个 AI 聊天、黑框终端、Markdown 文档和内置网页，点 <code>+</code> 号随时加标签</li>
+<li><strong>正中间主工作区</strong>：核心对话记录、输入框、文稿编辑和网页预览都在这里展开，还能随时左右拆分成多窗格对照</li>
+<li><strong>最右侧辅助面板</strong>：一键切换「文件资源管理器（按名称或全文搜文件）」与「源代码控制红绿验货面板」</li>
+<li><strong>最右下角状态栏</strong>：藏着超实用的咖啡杯防休眠三档菜单、快捷终端和当前改动文件数提醒</li>
+</ol>
+<figure class="fig-card" data-src="assets/f090-第06册-纯净工作台全景-主界面五块区域与左侧四层结构.webp" data-cap="图 f090：纯净工作台全景-主界面五块区域与左侧四层结构"><img loading="lazy" src="assets/f090-第06册-纯净工作台全景-主界面五块区域与左侧四层结构.webp" alt="图 f090：纯净工作台全景-主界面五块区域与左侧四层结构" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f090</span>图 f090：纯净工作台全景-主界面五块区域与左侧四层结构</figcaption></figure>
+<h2>二、工作区板与卡片选项：同时管五六个项目也不乱</h2>
+<p>当你手头同时推进写稿、选题调研、脚本开发好几个业务线，左侧树状列表上下翻找会变慢。这时点左侧底部进入<strong>「工作区板」</strong>，所有分散的工位会立刻摊成一张全局可视化看板：顶部输入关键词一秒搜工位，把当前最急的项目拖进「已固定」置顶，下面按 <code>Todo / In progress / In review</code> 泳道列拖动卡片追踪推进状态</p>
+<figure class="fig-card" data-src="assets/f091-第06册-纯净工作区板全景-全局搜索置顶与泳道列拖拽.webp" data-cap="图 f091：纯净工作区板全景-全局搜索置顶与泳道列拖拽"><img loading="lazy" src="assets/f091-第06册-纯净工作区板全景-全局搜索置顶与泳道列拖拽.webp" alt="图 f091：纯净工作区板全景-全局搜索置顶与泳道列拖拽" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f091</span>图 f091：纯净工作区板全景-全局搜索置顶与泳道列拖拽</figcaption></figure>
+<p>如果觉得左侧边栏的卡片信息太挤，点项目栏旁的滑块图标打开「工作区选项」，可以自由切换按状态还是按项目分组、隐藏长期休眠的旧工位；需要为同一个项目新拆一个互不干扰的工位时，直接点项目旁边的 <code>+</code> 号即可</p>
+<figure class="fig-card" data-src="assets/f092-第06册-工作区选项菜单-自定义左侧工位卡片显示信息.webp" data-cap="图 f092：工作区选项菜单-自定义左侧工位卡片显示信息"><img loading="lazy" src="assets/f092-第06册-工作区选项菜单-自定义左侧工位卡片显示信息.webp" alt="图 f092：工作区选项菜单-自定义左侧工位卡片显示信息" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f092</span>图 f092：工作区选项菜单-自定义左侧工位卡片显示信息</figcaption></figure>
+<figure class="fig-card" data-src="assets/f093-第06册-点击加号新建工作区弹窗-为同一项目拆分独立工位.webp" data-cap="图 f093：点击加号新建工作区弹窗-为同一项目拆分独立工位"><img loading="lazy" src="assets/f093-第06册-点击加号新建工作区弹窗-为同一项目拆分独立工位.webp" alt="图 f093：点击加号新建工作区弹窗-为同一项目拆分独立工位" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f093</span>图 f093：点击加号新建工作区弹窗-为同一项目拆分独立工位</figcaption></figure>
+<h2>三、文件夹模式 vs Git 工作树：一句话分清绝不选错</h2>
+<p>新手导入项目时最容易卡在「到底选文件夹还是选 Git 工作树」：</p>
+<ul>
+<li><strong>写文章、整理资料库、做运营与日常办公（90% 的非程序员）</strong>：<strong>一律坚持「文件夹模式」</strong>。直接把你电脑里的普通项目文件夹导进 Orca，AI 就在原目录里帮你整理和改稿，零学习门槛，也不用管什么分支合并</li>
+<li><strong>写代码的软件开发者</strong>：才需要用到 Git 工作树（Worktree），把同一个代码仓按任务拆成多个物理隔离的子目录和独立分支，让两三个 AI 同时改首页、修接口又互不覆盖，还支持用 <code>.worktreeinclude</code> 自动拷贝 <code>.env</code> 本地配置、用检查点（Checkpoints）一键回档</li>
+</ul>
+<p>把干净的演示项目文件夹导入后，按 <code>Cmd+Shift+E</code> 打开右侧「文件资源管理器」，所有 Markdown 草稿、演示网页和脚本文件都会整齐列出；顶部一键切到「内容」还能秒搜几百篇文档里的任意一句话</p>
+<figure class="fig-card" data-src="assets/f094-第06册-右侧文件资源管理器-清晰查看演示项目全部文稿与网页.webp" data-cap="图 f094：右侧文件资源管理器-清晰查看演示项目全部文稿与网页"><img loading="lazy" src="assets/f094-第06册-右侧文件资源管理器-清晰查看演示项目全部文稿与网页.webp" alt="图 f094：右侧文件资源管理器-清晰查看演示项目全部文稿与网页" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f094</span>图 f094：右侧文件资源管理器-清晰查看演示项目全部文稿与网页</figcaption></figure>
+<h2>四、AI 改完文件怎么验货：红绿差异对比三道保命底线</h2>
+<p>以前用网页版 AI 改稿最让人抓狂的是：它把两千字重写了一遍，你根本看不出它悄悄删掉了哪句好话、编造了哪串假数据。在 Orca 里，只要 AI 改完本地文件，立刻按 <strong><code>Cmd+Shift+G</code>（Windows 按 <code>Ctrl+Shift+G</code>）</strong> 切到右侧「源代码控制」面板，所有被改动的文件都会带红绿行数统计排好队：</p>
+<figure class="fig-card" data-src="assets/f095-第06册-按Cmd-Shift-G打开源代码控制-集中核对AI改过的文件.webp" data-cap="图 f095：按Cmd+Shift+G打开源代码控制-集中核对AI改过的文件"><img loading="lazy" src="assets/f095-第06册-按Cmd-Shift-G打开源代码控制-集中核对AI改过的文件.webp" alt="图 f095：按Cmd+Shift+G打开源代码控制-集中核对AI改过的文件" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f095</span>图 f095：按Cmd+Shift+G打开源代码控制-集中核对AI改过的文件</figcaption></figure>
+<p>随便点开一个被改动的文件，中间就会摊开最直观的<strong>红绿对照视图</strong>——<strong>红底减号是原文被删掉的部分，绿底加号是 AI 改写或新增的部分</strong>，完全不用懂代码也能一眼看透每一处修改：</p>
+<figure class="fig-card" data-src="assets/f096-第06册-文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句.webp" data-cap="图 f096：文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句"><img loading="lazy" src="assets/f096-第06册-文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句.webp" alt="图 f096：文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f096</span>图 f096：文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句</figcaption></figure>
+<figure class="fig-card" data-src="assets/f097-第06册-代码级红绿对比实景-三道安全底线核对零翻车.webp" data-cap="图 f097：代码级红绿对比实景-三道安全底线核对零翻车"><img loading="lazy" src="assets/f097-第06册-代码级红绿对比实景-三道安全底线核对零翻车.webp" alt="图 f097：代码级红绿对比实景-三道安全底线核对零翻车" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f097</span>图 f097：代码级红绿对比实景-三道安全底线核对零翻车</figcaption></figure>
+<p>每次验收 AI 改动，守住下面三条底线就绝对不会翻车：</p>
+<ol>
+<li><strong>先查文件清单</strong>：确认右侧列表里只出现了你允许它动的目录和文件，绝没有误改无关项目</li>
+<li><strong>再扫隐私与事实</strong>：顺着绿底新增行快速扫一眼，确认没混入邮箱、账号密码、个人路径或胡编的数据</li>
+<li><strong>局部不满意单段撤销</strong>：把鼠标移到某一段绿底改动左侧，直接点撤销箭头就能只把这一段退回原文，绝不伤及其他满意段落；也可以点行号旁加号贴一句返工意见让 AI 精准重改</li>
+</ol>
+<h2>五、延伸阅读：开发者进阶工作树与工单联动官方文档</h2>
+<div class="tbl-wrap"><table>
+<tr><th>进阶主题</th><th>官方一手链接</th><th>适用场景</th></tr>
+<tr><td>Git 工作树并行开发原理</td><td><a href="https://orca.dev/docs/concepts/worktrees" target="_blank" rel="noopener">Worktrees</a></td><td>多个 AI 同时改同一代码仓不同分支互不覆盖</td></tr>
+<tr><td>自动拷贝本地环境配置</td><td><a href="https://orca.dev/docs/concepts/worktreeinclude" target="_blank" rel="noopener">orca.yaml &amp; .worktreeinclude</a></td><td>新建工作树自动复制 <code>.env</code> 与执行初始化脚本</td></tr>
+<tr><td>一键回档检查点机制</td><td><a href="https://orca.dev/docs/concepts/checkpoints" target="_blank" rel="noopener">Worktree Checkpoints</a></td><td>AI 大改出错时一键退回改动前的干净快照</td></tr>
+<tr><td>逐行红绿审阅与批注返工</td><td><a href="https://orca.dev/docs/workflows/annotate-diff" target="_blank" rel="noopener">Annotate AI Diff</a></td><td>在对比行上点加号贴返工意见汇总发给 AI</td></tr>
+<tr><td>独立工作区内置浏览器</td><td><a href="https://orca.dev/docs/workflows/per-worktree-browser" target="_blank" rel="noopener">Per-worktree Browser</a></td><td>多个开发分支各自跑独立预览端口不串号</td></tr>
+<tr><td>远端 Linux SSH 工作树</td><td><a href="https://orca.dev/docs/remote/ssh-worktrees" target="_blank" rel="noopener">SSH Worktrees</a></td><td>本地 Orca 界面直连远端 Linux 服务器开发</td></tr>
+<tr><td>GitHub / Linear / Jira 工单集成</td><td><a href="https://orca.dev/docs/integrations/hosted-reviews" target="_blank" rel="noopener">Hosted Reviews &amp; Issues</a></td><td>直接从工单卡片拉起新工作区交给 AI 动手</td></tr>
+</table></div>
+<p>学会工作区管理和红绿验货之后，下一册（第 07 册）带你练会日常使用频率最高、最容易让人上瘾的三把提效利器：输入框与标签多开、Markdown 划词局部改稿，以及内置浏览器实时预览与产物分享</p>
+<hr>
+<p>上一册：<a href="#ch-05" onclick="showChapter('ch-05');return false;">第 05 册：全部 37 页中文设置体检与必改避坑清单</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-07" onclick="showChapter('ch-07');return false;">第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释</a></p></article><article class="chapter" id="ch-07" data-title="第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释"><h1>第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释</h1>
+<p>前六册已经把安装、选模型、配置和工作区基础全部铺平。这一册专攻日常用得最多、最能拉出效率差距的三把杀手锏：<strong>看懂聊天输入框高频动作、用 Markdown 划词备注精准改稿、用分屏内置浏览器边改边看</strong></p>
+<h2>一、聊天输入框与顶栏加号：一窗并排调度多家 AI</h2>
+<p>点进任意工作区的聊天标签页，先认清底部输入框这一块核心控制区：</p>
+<ol>
+<li><strong>顶部登录提醒条</strong>：如果某家底层 AI 还没登录，会直接亮出醒目的「登录」按钮一键引导，新手不会对着报错干瞪眼</li>
+<li><strong>主输入框的三个实用符号</strong>：直接打大白话布置任务（建议先声明只读分析还是允许修改）；打 <code>@</code> 可精准点名引用文件夹里的具体文档，不用手抄路径；打 <code>/</code> 可快速调出内置命令与自定义快捷提示词（例如在终端类会话里用 <code>/resume</code> 捞回历史对话）</li>
+<li><strong>左下与右下高频按钮</strong>：左下 <code>+</code> 号用来贴截图或附件，旁边滑块按钮随时核对当前对话权限是不是「请求批准」；右下依次是切换「模型」思考档位、麦克风离线语音口述，以及发送按钮（AI 方向跑偏时按 <code>Cmd+Enter</code> 可直接插队打断纠偏）</li>
+</ol>
+<figure class="fig-card" data-src="assets/f098-第07册-纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮.webp" data-cap="图 f098：纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮"><img loading="lazy" src="assets/f098-第07册-纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮.webp" alt="图 f098：纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f098</span>图 f098：纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮</figcaption></figure>
+<p>想在同一个文件夹里同时请两家不同 AI 配合干活（比如一家帮你写提纲、另一家帮你审逻辑或写脚本），直接点顶部标签栏的 <strong><code>+</code> 号</strong>，所有已装的 AI 模型、本地终端和内置浏览器都会列在菜单里，点一下就能在同一个窗口里并排切换，像切浏览器标签一样顺畅：</p>
+<figure class="fig-card" data-src="assets/f099-第07册-顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器.webp" data-cap="图 f099：顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器"><img loading="lazy" src="assets/f099-第07册-顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器.webp" alt="图 f099：顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f099</span>图 f099：顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器</figcaption></figure>
+<h2>二、最让写作者上瘾的功能：内置 Markdown 富文本与划词局部改稿</h2>
+<p>以前改一篇三千字长稿，最烦的就是把整篇粘进网页 AI，结果它把你原本写得最出彩的两段也顺带改没了。Orca 内置了一套体验堪比专业在线文档的 <strong>Markdown 富文本编辑器</strong>——在右侧文件树随便点开一篇 <code>.md</code> 文稿，标题、加粗、表格和列表全部所见即所得排版呈现：</p>
+<figure class="fig-card" data-src="assets/f100-第07册-内置富文本Markdown编辑器-所见即所得排版改稿.webp" data-cap="图 f100：内置富文本Markdown编辑器-所见即所得排版改稿"><img loading="lazy" src="assets/f100-第07册-内置富文本Markdown编辑器-所见即所得排版改稿.webp" alt="图 f100：内置富文本Markdown编辑器-所见即所得排版改稿" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f100</span>图 f100：内置富文本Markdown编辑器-所见即所得排版改稿</figcaption></figure>
+<p>更爽的是这套三步<strong>「划词局部改稿」</strong>工作流：</p>
+<ol>
+<li>点编辑器右上角「目录」图标展开左侧自动大纲（支持按 <code>H1</code> 到 <code>H5</code> 筛选），几千字长稿一秒跳到目标小节</li>
+<li>觉得哪一段写得太官话、太啰嗦，用鼠标<strong>直接框选那一段</strong>，按下 <strong><code>Cmd+Shift+A</code>（Windows 按 <code>Ctrl+Shift+A</code>）</strong></li>
+<li>光标旁立刻弹出「选定的文本」备注输入框，写一句大白话要求（比如「把这段改成接地气的具体例子，直接说清省了多少时间」），点「添加备注」交给 AI——它只会精准重改你框选的那几句，文章其他段落一字不动！</li>
+</ol>
+<figure class="fig-card" data-src="assets/f101-第07册-长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿.webp" data-cap="图 f101：长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿"><img loading="lazy" src="assets/f101-第07册-长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿.webp" alt="图 f101：长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f101</span>图 f101：长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿</figcaption></figure>
+<p>想核对纯文本 Markdown 符号或表格对齐时，点右上角 <code>&lt;&gt;</code> 图标一秒切到源码视图；点开 <code>.js</code>、<code>.py</code> 或 <code>.html</code> 文件时，Orca 还会自动调出 VS Code 同款 <strong>Monaco 代码编辑器</strong>，自带语法高亮、色块预览和自动保存：</p>
+<figure class="fig-card" data-src="assets/f102-第07册-Markdown源码视图模式-一键切换纯文本标记核对细节.webp" data-cap="图 f102：Markdown源码视图模式-一键切换纯文本标记核对细节"><img loading="lazy" src="assets/f102-第07册-Markdown源码视图模式-一键切换纯文本标记核对细节.webp" alt="图 f102：Markdown源码视图模式-一键切换纯文本标记核对细节" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f102</span>图 f102：Markdown源码视图模式-一键切换纯文本标记核对细节</figcaption></figure>
+<figure class="fig-card" data-src="assets/f103-第07册-内置Monaco代码编辑器-语法高亮与自动保存实景.webp" data-cap="图 f103：内置Monaco代码编辑器-语法高亮与自动保存实景"><img loading="lazy" src="assets/f103-第07册-内置Monaco代码编辑器-语法高亮与自动保存实景.webp" alt="图 f103：内置Monaco代码编辑器-语法高亮与自动保存实景" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f103</span>图 f103：内置Monaco代码编辑器-语法高亮与自动保存实景</figcaption></figure>
+<figure class="fig-card" data-src="assets/f104-第07册-内置编辑器直接查看网页HTML源码与色块预览.webp" data-cap="图 f104：内置编辑器直接查看网页HTML源码与色块预览"><img loading="lazy" src="assets/f104-第07册-内置编辑器直接查看网页HTML源码与色块预览.webp" alt="图 f104：内置编辑器直接查看网页HTML源码与色块预览" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f104</span>图 f104：内置编辑器直接查看网页HTML源码与色块预览</figcaption></figure>
+<h2>三、分屏内置浏览器与一键分享为产物：写完立刻看效果</h2>
+<p>做网页、排版图文演示稿或者调样式时，再也不用切去外部浏览器按 F5 反复刷新。按下 <strong><code>Cmd+Option+B</code>（Windows 按 <code>Ctrl+Alt+B</code>）</strong>，Orca 会直接在右侧切出一块内置浏览器分屏：</p>
+<figure class="fig-card" data-src="assets/f105-第07册-按Cmd-Option-B分屏呼出内置浏览器-左代码右网页.webp" data-cap="图 f105：按Cmd+Option+B分屏呼出内置浏览器-左代码右网页"><img loading="lazy" src="assets/f105-第07册-按Cmd-Option-B分屏呼出内置浏览器-左代码右网页.webp" alt="图 f105：按Cmd+Option+B分屏呼出内置浏览器-左代码右网页" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f105</span>图 f105：按Cmd+Option+B分屏呼出内置浏览器-左代码右网页</figcaption></figure>
+<p>在顶部地址栏输入本地网页路径或开发地址回车，就能实现「左边改源码、右边看成片」实时对照。点开内置浏览器右上角的画笔「注释（Annotate）」图标后，你甚至可以直接在网页上点中某个按钮或卡片贴修改意见，AI 会直接定位到对应源码精准修改，连截屏画红框都省了：</p>
+<figure class="fig-card" data-src="assets/f106-第07册-内置浏览器加载本地演示落地页-左源码右成片实时对照.webp" data-cap="图 f106：内置浏览器加载本地演示落地页-左源码右成片实时对照"><img loading="lazy" src="assets/f106-第07册-内置浏览器加载本地演示落地页-左源码右成片实时对照.webp" alt="图 f106：内置浏览器加载本地演示落地页-左源码右成片实时对照" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f106</span>图 f106：内置浏览器加载本地演示落地页-左源码右成片实时对照</figcaption></figure>
+<p>想把本地写好的方案文档或网页原型发给同事、朋友在浏览器里直接预览时，点编辑器右上角分享图标选<strong>「分享为产物」</strong>就能生成在线只读链接（外发前务必先确认文档里不含个人账单、私密聊天记录或账号密码）；日常重度写作与改网页时，还可以把左侧文稿、中间内置浏览器和右侧文件树拉成三栏同屏工作：</p>
+<figure class="fig-card" data-src="assets/f107-第07册-点击分享为产物-把本地文稿一键生成在线只读链接.webp" data-cap="图 f107：点击分享为产物-把本地文稿一键生成在线只读链接"><img loading="lazy" src="assets/f107-第07册-点击分享为产物-把本地文稿一键生成在线只读链接.webp" alt="图 f107：点击分享为产物-把本地文稿一键生成在线只读链接" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f107</span>图 f107：点击分享为产物-把本地文稿一键生成在线只读链接</figcaption></figure>
+<figure class="fig-card" data-src="assets/f108-第07册-多窗格三栏分屏实景-左改文稿右看网页随时点文件树.webp" data-cap="图 f108：多窗格三栏分屏实景-左改文稿右看网页随时点文件树"><img loading="lazy" src="assets/f108-第07册-多窗格三栏分屏实景-左改文稿右看网页随时点文件树.webp" alt="图 f108：多窗格三栏分屏实景-左改文稿右看网页随时点文件树" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f108</span>图 f108：多窗格三栏分屏实景-左改文稿右看网页随时点文件树</figcaption></figure>
+<h2>四、延伸阅读：编辑器、分屏与浏览器注释官方文档</h2>
+<div class="tbl-wrap"><table>
+<tr><th>进阶主题</th><th>官方一手链接</th><th>适用场景</th></tr>
+<tr><td>原生聊天界面完整技巧</td><td><a href="https://orca.dev/docs/agents/chat-ui" target="_blank" rel="noopener">Chat UI</a></td><td>掌握消息排队、插队纠偏与富文本渲染细节</td></tr>
+<tr><td>多标签、分屏与浮动工作区</td><td><a href="https://orca.dev/docs/concepts/tabs-and-panes" target="_blank" rel="noopener">Tabs, Panes &amp; Split Layouts</a></td><td>熟悉 <code>Cmd+D</code> 拆窗与 <code>Cmd+Option+A</code> 浮动便签</td></tr>
+<tr><td>内置浏览器注释与 Design Mode</td><td><a href="https://orca.dev/docs/workflows/browser-annotations" target="_blank" rel="noopener">Browser Annotations</a></td><td>直接点选网页元素让 AI 精准定位修改样式</td></tr>
+<tr><td>产物在线分享与链接撤销</td><td><a href="https://orca.dev/docs/workflows/artifacts" target="_blank" rel="noopener">Artifacts</a></td><td>预览与随时撤销已生成的在线分享链接</td></tr>
+</table></div>
+<p>练熟这套单窗提效实操动作之后，下一册（第 08 册）带你解决重度用户的最大痛点：<strong>同时开七八个对话窗口怎么做到不失控、不错过任何一条 AI 回复</strong></p>
+<hr>
+<p>上一册：<a href="#ch-06" onclick="showChapter('ch-06');return false;">第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-08" onclick="showChapter('ch-08');return false;">第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板</a></p></article><article class="chapter" id="ch-08" data-title="第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板"><h1>第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板</h1>
+<p>用熟 Orca 之后，每个人很快都会进入「同时跑三五个窗口」的高效状态：一号窗口写长文、二号窗口查竞品数据、三号窗口改网页样式、四号窗口整理表格。但窗口一多，新手立刻会撞上两个痛点：<strong>分不清谁卡住了、以及切去别的窗口忙活几分钟就彻底忘了哪条回复还没看</strong>。这一册给你一套完整的防失控方案</p>
+<h2>一、先认准 5 种状态灯与顶部活动铃铛</h2>
+<p>点开左侧项目栏右上角的<strong>小铃铛图标</strong>，所有正在跑的任务会自动按运行状态分好组，盯着 5 种状态灯就能一秒分出轻重缓急：</p>
+<ol>
+<li><strong>转圈动画（工作中）</strong>：AI 正在认真思考或跑工具，不用管，放心切去处理别的工位</li>
+<li><strong>琥珀色问号 / 提醒铃（需要你）</strong>：最高优先级！说明它弹出了权限审批或者有事等你拍板，第一时间点进去处理才不会卡壳</li>
+<li><strong>绿色对勾（完成）</strong>：这一轮已经收尾停住，该点进去验货看回复或查红绿差异了</li>
+<li><strong>红点 / 断开（报错中断）</strong>：执行遇到异常停了下来，点进去看报错原因再决定重试</li>
+<li><strong>灰色实心点（空闲）</strong>：当前没有活跃任务，可以派新活或者右键休眠省内存</li>
+</ol>
+<figure class="fig-card" data-src="assets/f109-第08册-顶部活动铃铛按状态分组与5种状态灯速查.webp" data-cap="图 f109：顶部活动铃铛按状态分组与5种状态灯速查"><img loading="lazy" src="assets/f109-第08册-顶部活动铃铛按状态分组与5种状态灯速查.webp" alt="图 f109：顶部活动铃铛按状态分组与5种状态灯速查" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f109</span>图 f109：顶部活动铃铛按状态分组与5种状态灯速查</figcaption></figure>
+<p>遇到任何功能找不到或者程序异常需要查诊断日志时，随时点窗口最左下角的问号「帮助」图标，键盘快捷键、入门引导、官方文档和版本更新检查全在一个菜单里：</p>
+<figure class="fig-card" data-src="assets/f110-第08册-左下角帮助菜单-官方文档快捷键速查与诊断日志入口.webp" data-cap="图 f110：左下角帮助菜单-官方文档快捷键速查与诊断日志入口"><img loading="lazy" src="assets/f110-第08册-左下角帮助菜单-官方文档快捷键速查与诊断日志入口.webp" alt="图 f110：左下角帮助菜单-官方文档快捷键速查与诊断日志入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f110</span>图 f110：左下角帮助菜单-官方文档快捷键速查与诊断日志入口</figcaption></figure>
+<h2>二、解决窗口认不清：首轮自动命名与多 AI 编排</h2>
+<p>默认情况下，Orca 会截取你发的第一句口语当对话标题。如果你第一句随手写了「帮我整理一下刚才那个东西」，开六个窗口就全叫「帮我整理一下」</p>
+<p>最省事的解法是把自动命名写进你的全局规则或项目 <code>AGENTS.md</code>：要求 AI 在每个新对话第一轮理解真实意图后，立刻调用 <code>orca chat rename --name &quot;4到10字中文短标题&quot;</code> 给窗口起一个高辨识度的名字（例如「零基础教程全图复审」「首页导航视觉改版」），而且只在首轮改一次、后续绝不覆盖你手动改的名字</p>
+<p>遇到需要一边查资料、一边写代码、一边做独立审查的大任务，也完全不用手工在几个窗口间来回复制指令。Orca 原生支持命令行编排（Orchestration）：让一个主控窗口当项目经理，自动拉起多个可见的子助手窗口并行干活、各自汇报结果，最后由主控统一核验汇总交给你</p>
+<h2>三、根治多开漏看回复：免费开源的「对话审查看板」插件实战</h2>
+<p>哪怕认清了 5 种状态灯，重度用户还是会踩一个特别隐蔽的坑：一个窗口 AI 回复完了变成「空闲 / 已完成」，你正在另一个窗口忙活没来得及看，过十分钟再扫左边栏，它已经和另外十个前阵子聊完的老窗口混成一片，根本想不起来哪条回复还没审</p>
+<p>为了彻底根治这个痛点，这里推荐直接装上 <strong>MIT 协议免费开源的 Orca 插件——「对话审查看板（<code>orca-review-board</code>）」</strong>。它的设计极度克制，只做一件事：<strong>把所有会话硬拆成「进行中 / 待我审查 / 已完成」三个持久状态</strong></p>
+<ul>
+<li>只要 AI 刚回复完，这条会话不会直接沉进已读历史，而是稳稳停在中间的<strong>「待我审查」</strong>列表里，窗口最右下角状态栏实时亮出「待审查 N / 进行中 M」计数</li>
+<li>只有你亲自点进去回复了下一句，或者亲手点了「确认完成」，它才会从「待我审查」里消掉</li>
+<li>遵循「谁派的活归谁审」原则：主控派出去的内部子助手完工后归主控收口，不往你的待审列表里塞噪音</li>
+<li><strong>安全完全透明可核查</strong>：整个插件纯本地运行、零外网请求，只申请 6 项只读本机面板的最小权限，代码和 <code>orca-plugin.json</code> 权限清单全部公开在 GitHub 上</li>
+</ul>
+<p>先看它在 Orca 右侧栏实战运行时的真实效果，以及 GitHub 开源仓库（<code>github.com/ahang008/orca-review-board</code>）主页、安装说明与最小权限清单源码实证：</p>
+<figure class="fig-card" data-src="assets/f111-第08册-开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数.webp" data-cap="图 f111：开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数"><img loading="lazy" src="assets/f111-第08册-开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数.webp" alt="图 f111：开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f111</span>图 f111：开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数</figcaption></figure>
+<figure class="fig-card" data-src="assets/f112-第08册-开源对话审查看板GitHub仓库主页与MIT开源协议实证.webp" data-cap="图 f112：开源对话审查看板GitHub仓库主页与MIT开源协议实证"><img loading="lazy" src="assets/f112-第08册-开源对话审查看板GitHub仓库主页与MIT开源协议实证.webp" alt="图 f112：开源对话审查看板GitHub仓库主页与MIT开源协议实证" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f112</span>图 f112：开源对话审查看板GitHub仓库主页与MIT开源协议实证</figcaption></figure>
+<p>安装只要 10 秒：打开 Orca「设置 - 插件」，点右上角「+ 添加插件」选「从 Git URL」，把 <code>https://github.com/ahang008/orca-review-board</code> 贴进去确认 6 项本地权限即可启用（也可以直接对 Orca 里的任意 AI 说一句让它帮你安装启用）：</p>
+<figure class="fig-card" data-src="assets/f113-第08册-开源对话审查看板README-设计初衷与10秒安装步骤.webp" data-cap="图 f113：开源对话审查看板README-设计初衷与10秒安装步骤"><img loading="lazy" src="assets/f113-第08册-开源对话审查看板README-设计初衷与10秒安装步骤.webp" alt="图 f113：开源对话审查看板README-设计初衷与10秒安装步骤" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f113</span>图 f113：开源对话审查看板README-设计初衷与10秒安装步骤</figcaption></figure>
+<figure class="fig-card" data-src="assets/f114-第08册-开源插件orca-plugin-json最小权限清单-零外网请求全透明.webp" data-cap="图 f114：开源插件orca-plugin.json最小权限清单-零外网请求全透明"><img loading="lazy" src="assets/f114-第08册-开源插件orca-plugin-json最小权限清单-零外网请求全透明.webp" alt="图 f114：开源插件orca-plugin.json最小权限清单-零外网请求全透明" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f114</span>图 f114：开源插件orca-plugin.json最小权限清单-零外网请求全透明</figcaption></figure>
+<h2>四、延伸阅读：代理钩子、多智能体编排与命令行官方文档</h2>
+<div class="tbl-wrap"><table>
+<tr><th>进阶主题</th><th>官方一手链接</th><th>适用场景</th></tr>
+<tr><td>代理钩子与长期记忆机制</td><td><a href="https://orca.dev/docs/agents/hooks-and-memory" target="_blank" rel="noopener">Agent Hooks &amp; Memory</a></td><td>自动在会话开始、结束时挂接命名或日志脚本</td></tr>
+<tr><td>多智能体命令行编排</td><td><a href="https://orca.dev/docs/orchestration/overview" target="_blank" rel="noopener">Orchestration</a></td><td>主控窗口自动拆分并行子助手并回收汇报</td></tr>
+<tr><td>Orca CLI 命令行总览与参数参考</td><td><a href="https://orca.dev/docs/cli/overview" target="_blank" rel="noopener">Orca CLI Overview</a></td><td>用脚本批量开工作区、打开文档标签页或重命名对话</td></tr>
+<tr><td>MCP 服务器与技能注册表</td><td><a href="https://orca.dev/docs/agents/mcp-servers" target="_blank" rel="noopener">MCP Servers</a></td><td>跨智能体共享外部连接器与官方技能包</td></tr>
+</table></div>
+<p>搞定多开不失控之后，下一册（第 09 册）带你进入一人公司真正省心的高阶玩法：<strong>搭起按岗位分工的常驻 Bot 团队、第一时间关掉后台烧额度开关、配好定时自动化、防休眠与两台电脑远程联动</strong></p>
+<hr>
+<p>上一册：<a href="#ch-07" onclick="showChapter('ch-07');return false;">第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-09" onclick="showChapter('ch-09');return false;">第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动</a></p></article><article class="chapter" id="ch-09" data-title="第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动"><h1>第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动</h1>
+<p>前八册让你在电脑前干活又快又稳，这一册教你把重复性工作彻底自动化：建起记住长期规矩的常驻岗位 Bot、学会第一时间关掉后台偷偷烧额度的两颗默认开关、按点跑定时巡检、防止电脑半夜睡死，以及出门用手机和轻薄本远程遥控家里主力主机</p>
+<h2>一、从零创建你的第一个常驻岗位 Bot（3 步上线）</h2>
+<p>别把 Bot 想得太复杂，它就是<strong>常驻在左侧栏、专职负责某一类固定活的专属员工</strong>（比如「写作排版小助手」「周报整理专员」）。点左侧栏 Bots 分组下的「+ 新建 bot」，只需要填三项：</p>
+<ol>
+<li><strong>名称直接写具体岗位</strong>：比如「写作排版小助手」，一看就知道它管哪摊事</li>
+<li><strong>用两句大白话写清职责边界</strong>：交代清楚它平时帮你干什么、绝不能碰什么，Orca 会自动帮你生成专属岗位手册 <code>SOUL.md</code></li>
+<li><strong>选好运行电脑和底层模型</strong>：点右下黑色「创建」，它立刻常驻左侧 Bots 分组并开启专属主聊天</li>
+</ol>
+<figure class="fig-card" data-src="assets/f115-第09册-新建Bot空白表单-三步填完岗位名称职责与驱动模型.webp" data-cap="图 f115：新建Bot空白表单-三步填完岗位名称职责与驱动模型"><img loading="lazy" src="assets/f115-第09册-新建Bot空白表单-三步填完岗位名称职责与驱动模型.webp" alt="图 f115：新建Bot空白表单-三步填完岗位名称职责与驱动模型" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f115</span>图 f115：新建Bot空白表单-三步填完岗位名称职责与驱动模型</figcaption></figure>
+<figure class="fig-card" data-src="assets/f116-第09册-新建Bot实战填写示例-写作排版小助手建档示范.webp" data-cap="图 f116：新建Bot实战填写示例-写作排版小助手建档示范"><img loading="lazy" src="assets/f116-第09册-新建Bot实战填写示例-写作排版小助手建档示范.webp" alt="图 f116：新建Bot实战填写示例-写作排版小助手建档示范" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f116</span>图 f116：新建Bot实战填写示例-写作排版小助手建档示范</figcaption></figure>
+<figure class="fig-card" data-src="assets/f117-第09册-新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧.webp" data-cap="图 f117：新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧"><img loading="lazy" src="assets/f117-第09册-新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧.webp" alt="图 f117：新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f117</span>图 f117：新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧</figcaption></figure>
+<h2>二、建完 Bot 后 30 秒内必做的一件省钱保命事</h2>
+<p>新版本建完 Bot 之后，<strong>请立刻点进「设置 - 最底部 BOTS - 点中你刚建的 Bot」检查下面两颗默认打开的开关</strong>：</p>
+<ul>
+<li><strong>巡视（默认每 4 小时自动跑一次）</strong> 和 <strong>记忆维护（默认每晚自动跑一次）</strong></li>
+<li>它们都是真的会调用你的底层模型消耗真实额度的！如果你建了五六个 Bot 又没关掉这两颗开关，哪怕你一天没碰电脑，后台也会定时醒来烧掉一大截包月额度或按量余额</li>
+<li><strong>省钱铁律</strong>：除非你明确需要某个 Bot 定时自主巡检，否则建完第一时间把「巡视」和「记忆维护」全部拨到关闭；同时顺便核对下方「谁可以提问」保持在<strong>「仅你」</strong>，绝不随便对外开放控制权</li>
+</ul>
+<figure class="fig-card" data-src="assets/f118-第09册-单个Bot详细设置页上-必看巡视与记忆维护省额度开关.webp" data-cap="图 f118：单个Bot详细设置页上-必看巡视与记忆维护省额度开关"><img loading="lazy" src="assets/f118-第09册-单个Bot详细设置页上-必看巡视与记忆维护省额度开关.webp" alt="图 f118：单个Bot详细设置页上-必看巡视与记忆维护省额度开关" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f118</span>图 f118：单个Bot详细设置页上-必看巡视与记忆维护省额度开关</figcaption></figure>
+<figure class="fig-card" data-src="assets/f119-第09册-单个Bot详细设置页下-访问权限锁死仅你与通知删除入口.webp" data-cap="图 f119：单个Bot详细设置页下-访问权限锁死仅你与通知删除入口"><img loading="lazy" src="assets/f119-第09册-单个Bot详细设置页下-访问权限锁死仅你与通知删除入口.webp" alt="图 f119：单个Bot详细设置页下-访问权限锁死仅你与通知删除入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f119</span>图 f119：单个Bot详细设置页下-访问权限锁死仅你与通知删除入口</figcaption></figure>
+<p>想让这个 Bot 以后每次开口都严格按你的口吻、目录规范和红线干活，点进设置里的<strong>「灵魂（SOUL.md）」</strong>，点右上角「编辑」直接用大白话写清它的工作流程与禁区并保存，以后每次新开对话它都会先读完这份手册再动手：</p>
+<figure class="fig-card" data-src="assets/f120-第09册-Bot灵魂SOUL-md编辑页-写清岗位红线让AI永久不跑偏.webp" data-cap="图 f120：Bot灵魂SOUL.md编辑页-写清岗位红线让AI永久不跑偏"><img loading="lazy" src="assets/f120-第09册-Bot灵魂SOUL-md编辑页-写清岗位红线让AI永久不跑偏.webp" alt="图 f120：Bot灵魂SOUL.md编辑页-写清岗位红线让AI永久不跑偏" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f120</span>图 f120：Bot灵魂SOUL.md编辑页-写清岗位红线让AI永久不跑偏</figcaption></figure>
+<h2>三、定时自动化与防休眠三档：按点干活、笔记本不中途睡死</h2>
+<p>想让 AI 每天固定时间自动帮你扫一遍行业动态、整理最近的文件改动或生成待办清单，点左侧「自动化」进入管理页，点右上角「+ 新建自动化」：</p>
+<ul>
+<li>不知道提示词怎么写时，直接点弹窗右上角「使用模板」，官方内置了 4 套现成巡检模板一键填入，照着改两句需求就能用</li>
+<li><strong>权限下拉菜单务必看清</strong>：无人值守定时跑的任务，尽量只安排只读汇总、草稿归档这类零破坏活，绝不给未经审核的定时任务随便放行「完全访问」删文件或对外自动发消息</li>
+</ul>
+<figure class="fig-card" data-src="assets/f121-第09册-自动化页面空状态-从官方模板开始与右上新建入口.webp" data-cap="图 f121：自动化页面空状态-从官方模板开始与右上新建入口"><img loading="lazy" src="assets/f121-第09册-自动化页面空状态-从官方模板开始与右上新建入口.webp" alt="图 f121：自动化页面空状态-从官方模板开始与右上新建入口" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f121</span>图 f121：自动化页面空状态-从官方模板开始与右上新建入口</figcaption></figure>
+<figure class="fig-card" data-src="assets/f122-第09册-新建自动化配置弹窗-提示词模型权限日程四步全览.webp" data-cap="图 f122：新建自动化配置弹窗-提示词模型权限日程四步全览"><img loading="lazy" src="assets/f122-第09册-新建自动化配置弹窗-提示词模型权限日程四步全览.webp" alt="图 f122：新建自动化配置弹窗-提示词模型权限日程四步全览" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f122</span>图 f122：新建自动化配置弹窗-提示词模型权限日程四步全览</figcaption></figure>
+<figure class="fig-card" data-src="assets/f123-第09册-新建自动化点使用模板-4套现成定时巡检模板一键套用.webp" data-cap="图 f123：新建自动化点使用模板-4套现成定时巡检模板一键套用"><img loading="lazy" src="assets/f123-第09册-新建自动化点使用模板-4套现成定时巡检模板一键套用.webp" alt="图 f123：新建自动化点使用模板-4套现成定时巡检模板一键套用" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f123</span>图 f123：新建自动化点使用模板-4套现成定时巡检模板一键套用</figcaption></figure>
+<figure class="fig-card" data-src="assets/f124-第09册-自动化权限下拉菜单-定时任务千万别乱给高危权限.webp" data-cap="图 f124：自动化权限下拉菜单-定时任务千万别乱给高危权限"><img loading="lazy" src="assets/f124-第09册-自动化权限下拉菜单-定时任务千万别乱给高危权限.webp" alt="图 f124：自动化权限下拉菜单-定时任务千万别乱给高危权限" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f124</span>图 f124：自动化权限下拉菜单-定时任务千万别乱给高危权限</figcaption></figure>
+<ul>
+<li><strong>防休眠一定要配对</strong>：点主界面最右下角的<strong>咖啡杯图标</strong>打开「防止电脑休眠」三档菜单，平时最推荐常驻中间档<strong>「代理」</strong>（有 AI 干活时自动阻止电脑睡着，干完活恢复省电）。切记一条物理限制：<strong>笔记本合上屏幕盖子后系统仍会强制休眠</strong>，跑隔夜或长时间任务请插好电源并保持开盖</li>
+</ul>
+<figure class="fig-card" data-src="assets/f125-第09册-右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍.webp" data-cap="图 f125：右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍"><img loading="lazy" src="assets/f125-第09册-右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍.webp" alt="图 f125：右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f125</span>图 f125：右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍</figcaption></figure>
+<h2>四、手机 App 远程遥控与两台电脑无缝联动</h2>
+<ol>
+<li><strong>手机端远程看进度与审批</strong>：装好 iOS 或 Android 配套 Orca 手机 App 后，在电脑端打开「设置 - 移动端」扫码配对。家里同 Wi-Fi 下走局域网速度最快；出门在外切到 <strong>Orca Relay</strong> 中继模式，人在地铁上也能看到家里电脑弹出权限审批、点一下同意或发一段语音指令，回家时稿子和素材已经安静躺进文件夹了</li>
+<li><strong>两台电脑联动（家里主力机干重活，出门轻薄本远程指挥）</strong>：完全不用买公网服务器，也不用折腾路由器端口，只需 3 步就能打通：</li>
+</ol>
+<ul>
+<li>在两台电脑上都下载并安装免费的 <strong>Tailscale</strong>（个人免费版足够），登录同一个账号后，两台电脑就像插在同一根局域网网线上一样拥有加密专属地址</li>
+<li>在家里主力电脑的 Orca 打开「设置 - 远程 Orca 服务器」，开启共享并复制访问链接</li>
+<li>在随身轻薄本的 Orca 进到「远程 Orca 服务器」页点「+ 添加服务器」贴入链接即可连通——出门轻薄本不耗本地算力、不拷几百 G 资料，直接遥控家里主机全速干活</li>
+</ul>
+<figure class="fig-card" data-src="assets/f126-第09册-两台电脑免费内网互联前置-Tailscale全平台官网下载.webp" data-cap="图 f126：两台电脑免费内网互联前置-Tailscale全平台官网下载"><img loading="lazy" src="assets/f126-第09册-两台电脑免费内网互联前置-Tailscale全平台官网下载.webp" alt="图 f126：两台电脑免费内网互联前置-Tailscale全平台官网下载" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f126</span>图 f126：两台电脑免费内网互联前置-Tailscale全平台官网下载</figcaption></figure>
+<h2>五、延伸阅读：Bots、定时任务与多端远程官方文档</h2>
+<div class="tbl-wrap"><table>
+<tr><th>进阶主题</th><th>官方一手链接</th><th>适用场景</th></tr>
+<tr><td>Bots 快速上手与记忆机制</td><td><a href="https://orca.dev/docs/bots/quickstart" target="_blank" rel="noopener">Bots Quickstart</a></td><td>深入理解 <code>SOUL.md</code>、<code>MEMORY.md</code> 与待办条目联动</td></tr>
+<tr><td>Bots 安全边界与防越权准则</td><td><a href="https://orca.dev/docs/bots/security" target="_blank" rel="noopener">Bot Security</a></td><td>接入 Slack/Linear/GitHub 外部连接器前必读</td></tr>
+<tr><td>定时自动化命令行与排障</td><td><a href="https://orca.dev/docs/automations/scheduled" target="_blank" rel="noopener">Scheduled Automations</a></td><td>查看定时任务运行日志与防跑偏配置</td></tr>
+<tr><td>手机配套 App 与 Android APK</td><td><a href="https://orca.dev/docs/remote/mobile-companion" target="_blank" rel="noopener">Mobile Companion</a></td><td>局域网与 Relay 中继配对详细步骤</td></tr>
+<tr><td>远程 Orca 服务器多机联动</td><td><a href="https://orca.dev/docs/remote/remote-server" target="_blank" rel="noopener">Remote Orca Server</a></td><td>多台主力电脑切换工作区与连接管理</td></tr>
+</table></div>
+<p>到了这里，你的整套本地加远程自动化工作台已经全部打通。最后一册（第 10 册），我们把「外挂浏览器的四层安全红线」「新手最常踩的 8 个报错排查话术」「全套快捷键总表」和「7 步零基础通关路线」一次交齐</p>
+<hr>
+<p>上一册：<a href="#ch-08" onclick="showChapter('ch-08');return false;">第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a> | 下一册：<a href="#ch-10" onclick="showChapter('ch-10');return false;">第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线</a></p></article><article class="chapter" id="ch-10" data-title="第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线"><h1>第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线</h1>
+<p>学完前九册，你已经能用 Orca 丝滑管理本地文件夹、多模型协作和常驻自动化。最后一册帮你补上最后一块专业拼图：<strong>当任务需要去外部已登录的网页填表单、抓后台数据或做视觉检查时，怎样做到既高效又绝对不危及你的网银、密码和核心账号安全</strong>，并附上一份随时可查的报错万能话术、全套快捷键总表和 7 步通关路线</p>
+<h2>一、为什么不能让 AI 直接碰你的日常主浏览器：四层零重叠安全分工</h2>
+<p>很多人图省事，想让 AI 直接接管自己平时登着网银、支付宝、主邮箱和社交主号的 Chrome 浏览器，这是最危险的做法。最稳妥的工程级方案是严格按下面四层分工，彼此物理隔离、互不越界：</p>
+<div class="tbl-wrap"><table>
+<tr><th>层级</th><th>适用什么活</th><th>优先工具</th><th>核心优势</th></tr>
+<tr><td>第一层（最优先）</td><td>查公开资料、读文档、拉接口数据</td><td>命令行、公开接口与内置搜索</td><td>零界面开销、速度最快、最省额度</td></tr>
+<tr><td>第二层（带登录态协作）</td><td>需要登录账号的网页后台、发草稿、人工接力扫码</td><td><strong><code>ego lite</code> 独立空白工作档案</strong></td><td>专为 AI 协作设计，与你日常主浏览器物理隔离，人机无缝接力</td></tr>
+<tr><td>第三层（无登录本地验收）</td><td>公开网页、本地开发的页面预览、原生桌面软件</td><td>Orca 内置浏览器与无障碍后台工具</td><td>不抢鼠标键盘、改完代码直接看效果</td></tr>
+<tr><td>第四层（最后兜底）</td><td>需要录屏演示、连手机模拟器或前三层无法触达的界面</td><td>隔离虚拟屏工具</td><td>仅在特殊场景按需调用，平时不用</td></tr>
+</table></div>
+<p>想给 AI 配一个干净专用的外部协作浏览器，直接去 <code>ego lite</code> 中文官网（<code>lite.ego.app/zh-cn</code>）下载安装，建一个空白独立工作档案，专门登录干活需要的低敏感测试或工作后台：</p>
+<figure class="fig-card" data-src="assets/f127-第10册-外挂浏览器ego-lite中文官网首页与独立空间定位.webp" data-cap="图 f127：外挂浏览器ego-lite中文官网首页与独立空间定位"><img loading="lazy" src="assets/f127-第10册-外挂浏览器ego-lite中文官网首页与独立空间定位.webp" alt="图 f127：外挂浏览器ego-lite中文官网首页与独立空间定位" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f127</span>图 f127：外挂浏览器ego-lite中文官网首页与独立空间定位</figcaption></figure>
+<figure class="fig-card" data-src="assets/f128-第10册-外挂浏览器ego-lite登录态协作与独立档案说明.webp" data-cap="图 f128：外挂浏览器ego-lite登录态协作与独立档案说明"><img loading="lazy" src="assets/f128-第10册-外挂浏览器ego-lite登录态协作与独立档案说明.webp" alt="图 f128：外挂浏览器ego-lite登录态协作与独立档案说明" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f128</span>图 f128：外挂浏览器ego-lite登录态协作与独立档案说明</figcaption></figure>
+<figure class="fig-card" data-src="assets/f129-第10册-外挂浏览器ego-lite安装与三条安全红线提醒.webp" data-cap="图 f129：外挂浏览器ego-lite安装与三条安全红线提醒"><img loading="lazy" src="assets/f129-第10册-外挂浏览器ego-lite安装与三条安全红线提醒.webp" alt="图 f129：外挂浏览器ego-lite安装与三条安全红线提醒" onclick="openLightbox(this)"><figcaption><span class="fig-tag">f129</span>图 f129：外挂浏览器ego-lite安装与三条安全红线提醒</figcaption></figure>
+<p>使用任何外挂浏览器与 AI 协作时，<strong>死守下面三条绝不破例的安全红线</strong>：</p>
+<ol>
+<li><strong>绝不向 AI 工作浏览器导入主浏览器的网银、支付、主邮箱或敏感密码库</strong>，也不把它设为系统默认浏览器</li>
+<li><strong>严禁整档清空浏览器缓存或登录态</strong>，需要清理只针对单个出问题的域名</li>
+<li><strong>绝不把核心现金流主号或高价值主账号交给 AI 自动登录与自动发布</strong>，所有首次对外发布动作一律人工停前把关确认</li>
+</ol>
+<h2>二、新手最常踩的 8 个卡点与万能排错话术</h2>
+<div class="tbl-wrap"><table>
+<tr><th>遇到的卡点</th><th>最常见根因</th><th>一句话稳妥解法</th></tr>
+<tr><td>安装底层 AI 报权限不足 <code>EACCES</code></td><td>系统全局目录需要管理员权限</td><td>Mac 在命令前加 <code>sudo </code> 回车输开机密码；Windows 用管理员身份开 PowerShell</td></tr>
+<tr><td>Orca 里看不到刚装好的 Claude 或 Codex</td><td>终端没登通或需要重启识别环境变量</td><td>先在系统终端跑通对话登录，再完全退出重开一次 Orca</td></tr>
+<tr><td>AI 动不动就自己改文件不问我</td><td>首次向导没关掉 Yolo 模式</td><td>进「设置 - 代理」把默认权限改成「请求批准」，并新开一个对话窗口</td></tr>
+<tr><td>没怎么聊天额度却掉得飞快</td><td>新建 Bot 的「巡视」和「记忆维护」默认开着</td><td>进「设置 - 最底部 BOTS」点进每个 Bot 把这两颗后台开关全关掉</td></tr>
+<tr><td>隔夜跑长任务半夜停了</td><td>笔记本合盖强行休眠，或没开防休眠</td><td>点右下角咖啡杯选「代理」档，插好电源并保持屏幕开盖</td></tr>
+<tr><td>语音转文字没反应、通知不弹窗</td><td>macOS 系统隐私权限未勾选放行</td><td>进「设置 - macOS 权限」逐项点开系统设置勾选放行后重开软件</td></tr>
+<tr><td>AI 一次改了一堆文件想反悔</td><td>没先看差异对比直接放行了</td><td>按 <code>Cmd+Shift+G</code> 打开红绿差异逐段点撤销箭头，开发仓可用检查点一键回档</td></tr>
+<tr><td>看不懂终端里蹦出来的一大串英文报错</td><td>环境依赖或网络代理临时抽风</td><td>直接复制完整报错，套用下方万能话术先让 AI 只读解释，绝不盲目照抄危险命令</td></tr>
+</table></div>
+<p>遇到任何看不懂的报错，直接把下面这段话术连同报错全文一起发给 Orca 里的 AI：</p>
+<pre><code>请先只读分析下面这段报错，不要修改任何文件也不要执行危险命令。用纯大白话告诉我：
+1. 它卡在哪一步了，最可能是什么原因
+2. 我需要手动确认或授权什么
+3. 最稳妥的一步修复方案是什么，等我确认后再动手</code></pre>
+<h2>三、全套高频快捷键速查表（Windows / Linux 把 <code>Cmd</code> 换成 <code>Ctrl</code>）</h2>
+<div class="tbl-wrap"><table>
+<tr><th>高频操作</th><th>Mac 快捷键</th><th>Windows / Linux 快捷键</th><th>一句话用途</th></tr>
+<tr><td>全局快速搜索与跳转</td><td><code>Cmd+K</code></td><td><code>Ctrl+K</code></td><td>秒找项目工位、旧对话、文件或设置页</td></tr>
+<tr><td>显示或隐藏左边栏</td><td><code>Cmd+B</code></td><td><code>Ctrl+B</code></td><td>给写稿或看图腾出更大屏幕空间</td></tr>
+<tr><td>显示或隐藏右边栏</td><td><code>Cmd+L</code></td><td><code>Ctrl+L</code></td><td>随时展开或收起右侧文件树与对比栏</td></tr>
+<tr><td>打开右侧文件资源管理器</td><td><code>Cmd+Shift+E</code></td><td><code>Ctrl+Shift+E</code></td><td>浏览当前工作区全部文档与素材</td></tr>
+<tr><td>打开红绿差异对比面板</td><td><code>Cmd+Shift+G</code></td><td><code>Ctrl+Shift+G</code></td><td>AI 改完文件后第一时间逐行验货</td></tr>
+<tr><td>Markdown 划词备注改稿</td><td><code>Cmd+Shift+A</code></td><td><code>Ctrl+Shift+A</code></td><td>框选一段文稿贴备注局部精修</td></tr>
+<tr><td>分屏打开内置浏览器</td><td><code>Cmd+Option+B</code></td><td><code>Ctrl+Alt+B</code></td><td>左看文稿源码、右看网页并点选注释</td></tr>
+<tr><td>呼出跨项目浮动工作区</td><td><code>Cmd+Option+A</code></td><td><code>Ctrl+Alt+A</code></td><td>随身临时便签、终端与浏览器不弄脏项目</td></tr>
+<tr><td>打开插件市场</td><td><code>Cmd+Option+X</code></td><td><code>Ctrl+Alt+X</code></td><td>管理主题、编辑器与开源社区扩展</td></tr>
+<tr><td>语音口述输入</td><td><code>Cmd+E</code></td><td><code>Ctrl+E</code></td><td>本地离线语音转字，长要求直接开口说</td></tr>
+<tr><td>新建工作区</td><td><code>Cmd+N</code></td><td><code>Ctrl+N</code></td><td>为同一项目新拆一个互不打架的工位</td></tr>
+<tr><td>立刻插队打断纠偏</td><td><code>Cmd+Enter</code></td><td><code>Ctrl+Enter</code></td><td>AI 方向跑偏时立刻插话拉回正轨</td></tr>
+</table></div>
+<h2>四、延伸阅读：官方排错、隐私、额度与进阶实战直达表</h2>
+<div class="tbl-wrap"><table>
+<tr><th>延伸主题</th><th>官方一手链接</th><th>什么时候点进去查</th></tr>
+<tr><td>官方高频排错与常见问题</td><td><a href="https://orca.dev/docs/reference/troubleshooting" target="_blank" rel="noopener">Troubleshooting &amp; FAQ</a></td><td>遇到终端、通知、网络或权限疑难杂症</td></tr>
+<tr><td>官方隐私边界与遥测说明</td><td><a href="https://orca.dev/docs/reference/privacy" target="_blank" rel="noopener">Privacy &amp; Telemetry</a></td><td>核查本地存储范围与零云端留存边界</td></tr>
+<tr><td>模型额度与限流实时监控</td><td><a href="https://orca.dev/docs/agents/usage-tracking" target="_blank" rel="noopener">Usage &amp; Rate-Limit</a></td><td>盯紧多账号配额刷新时间与调用分布</td></tr>
+<tr><td>智能体休眠节能与会话恢复</td><td><a href="https://orca.dev/docs/agents/hibernation" target="_blank" rel="noopener">Agent Hibernation</a></td><td>多开几十个窗口如何自动省内存与崩溃无损恢复</td></tr>
+<tr><td>环境变量与密钥安全隔离</td><td><a href="https://orca.dev/docs/concepts/env-vars" target="_blank" rel="noopener">Environment Variables</a></td><td>安全注入项目级接口密钥而不写进源码</td></tr>
+<tr><td>官方实战：三家 AI 同题赛跑</td><td><a href="https://orca.dev/docs/guides/race-agents" target="_blank" rel="noopener">Race Three Agents</a></td><td>同时派三家模型解同一难题择优采纳</td></tr>
+</table></div>
+<h2>五、给完全零基础的新手：现在就能照走的 7 步通关路线</h2>
+<p>不要试图一口气背完 10 本分册里的所有细节。照着下面这 7 步，花一个晚上就能从完全没装过软件真正跑顺用起来：</p>
+<ol>
+<li><strong>选一家最合预算的底层模型</strong>：没海外卡先充 10 元 DeepSeek 或智谱配 OpenCode；已有 Claude Pro、ChatGPT Plus 或谷歌账号就直接沿用现成订阅</li>
+<li><strong>装好地基和 Orca</strong>：装 Node.js LTS、登通你选的那一家底层工具、按电脑芯片下载装好 Orca 桌面端</li>
+<li><strong>走完 4 步向导并保命改 3 页设置</strong>：切简体中文、在「代理」里把「完全访问」改成「请求批准」、在「隐私与遥测」里关掉匿名上报</li>
+<li><strong>建一个干净测试文件夹跑通第一轮</strong>：用「文件夹模式」导入桌面新建的演示目录，先发一条只读总结任务，再发一条写草稿任务，亲自点一次权限批准并用 <code>Cmd+Shift+G</code> 看一眼红绿改动</li>
+<li><strong>把最爽的两招练进肌肉记忆</strong>：打开一篇草稿试一次 <code>Cmd+Shift+A</code> 划词局部改稿，再按 <code>Cmd+Option+B</code> 用内置浏览器预览并点选一次网页元素</li>
+<li><strong>多开窗口后装上开源审查看板</strong>：等你会同时开三四个对话时，进「设置 - 插件」从 GitHub 装上免费开源的 <code>ahang008/orca-review-board</code>，彻底告别漏看回复</li>
+<li><strong>建第一个常驻岗位 Bot 并关掉后台巡视</strong>：挑一件你每周重复做的活建一个专属 Bot，第一时间关掉「巡视」和「记忆维护」省额度，等全部跑顺再按需配手机远程或外挂 <code>ego lite</code></li>
+</ol>
+<p>至此，整套 Orca 从 0 到 1 零基础实拍全图解手册（10 册、129 张 100% 逐张肉眼审验高清标注图）全部完结。你随时可以在本目录双击打开 <code>index.html</code> 离线交互网页版按关键词跨册搜索并点击任意一张截图全屏缩放对照操作</p>
+<hr>
+<p>上一册：<a href="#ch-09" onclick="showChapter('ch-09');return false;">第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动</a> | 返回目录：<a href="#ch-00" onclick="showChapter('ch-00');return false;">总目录与阅读路线图</a></p></article>
+  <div class="pager">
+    <button id="prevBtn" onclick="stepChapter(-1)">上一册</button>
+    <button id="nextBtn" onclick="stepChapter(1)">下一册</button>
+  </div>
+</main>
+<div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar">
+    <button onclick="lbNav(-1)">上一张（左方向键）</button>
+    <span id="lbCap"></span>
+    <button onclick="lbNav(1)">下一张（右方向键）</button>
+    <button onclick="closeLightbox()">关闭（Esc）</button>
+  </div>
+</div>
+<script>
+const SEARCH_DATA = [{"id": "ch-00", "title": "Orca 从 0 到 1 零基础实拍全图解手册（开源整理版）", "short": "00-总目录与阅读路线图", "text": "# Orca 从 0 到 1 零基础实拍全图解手册（开源整理版） 这是一套专门写给「从未下载过 Orca、从没碰过黑框命令行、连买哪家大模型账号都还没拿定主意」的普通人的零基础实战手册。全套共拆成 10 本循序渐进的分册，精选 129 张全部经过逐张肉眼核验的高清脱敏实拍图，拒绝盲目截屏堆图、拒绝切字错位红框，让完全零基础的朋友跟着一步步做就能跑通一整套本地多 AI 工作台 这套开源整理版做了四件让阅读和实操最顺畅的打磨： 1. **纯隔离空白环境从零实拍**：客户端全部界面均在从未登录账号、从未建过项目的独立空白环境里实拍，从第 1 次打开的 4 步欢迎向导、英文一键切简体中文、关闭全自动 Yolo 保命开关，到全部 37 页中文设置、演示文稿划词改稿、内置浏览器注释、红绿差异对比和常驻 Bot 全程完整走通 2. **整册专讲「怎么选底层模型与账号」**：按零元试水、十元国产直连、百元官方包月和多模型协作把 Claude、Codex、Antigravity、Gemini CLI、OpenCode、DeepSeek、智谱 GLM、Kimi、通义千问、OpenRouter 和本地离线 Ollama 掰开对比，全配官网真实价目页 3. **129 张配图 100% 逐张肉眼审验、彻底去注水**：精简掉冗余的英文半屏文档堆图（全部改成可一键直达的官方中文导读链接表），只在真正需要指明按钮与弹窗的操作图上精准打框，官网价目与参考页保持原图清爽无遮挡，并同步做好本地双击即开的离线交互网页版 `index.html` 4. **同步按 GitHub 开源规范整理**：每一册底部自带上下册跳转链接，图片全部通过本地文字识别隐私检查与全量去重，既可以在本地直接看，也可以直接同步到开源仓库供更多人免费查阅 ## 全套 10 分册总目录 | 分册 | 标题与直达入口 | 核心解决什么问题 | 精审实拍图 | | --- | --- | --- | --- | | 第 01 册 | [零基础概念扫盲与 Orca 定位全景](./01-分册一-零基础概念扫盲与Orca定位全景.md) | 搞清网页 AI、黑框命令行、Orca 和云端机器人的区别，认清 5 个高频图标 | 8 张 | | 第 02 册 | [怎么选底层模型与账号——预算、场景与避坑全对比](./02-分册二-怎么选底层模型与账号-预算场景与避坑全对比.md) | 按零元试水、十元直连、百元包月选对第一家模型与账号，远离代充封号坑 | 19 张 | | 第 03 册 | [从零下载与安装——从未碰过电脑命令行的保姆级手把手](./03-分册三-从零下载与安装-从未碰过电脑命令行的保姆级手把手.md) | 查 Mac 芯片、装 Node.js / Homebrew / Git、装底层 AI 与下载安装 Orca | 8 张 | | 第 04 册 | [纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置](./04-分册四-纯隔离空白环境首次启动-4步欢迎向导到首轮配置全实拍.md) | 全新打开的 4 步欢迎向导、英文切中文弹窗、关 Yolo 与首次信任目录实拍 | 12 张 | | 第 05 册 | [全部 37 页中文设置体检与必改避坑清单](./05-分册五-全部37页中文设置深挖体检-含展开子菜单与必改避坑.md) | 37 页中文设置分四批逐页体检，外加权限下拉、MCP 与插件安装展开实拍 | 42 张 | | 第 06 册 | [主界面五区、文件夹模式、工作区板与红绿对比验货](./06-分册六-主界面五区工作区板文件夹模式与红绿对比验收.md) | 文件夹工作区、工作区板、文件树、源代码控制与文稿代码红绿差异逐行验货 | 8 张 | | 第 07 册 | [对话终端互切、Markdown 划词改稿与内置浏览器注释](./07-分册七-对话终端互切Markdown划词改稿与内置浏览器注释.md) | 输入框高频动作、顶栏新建标签、富文本划词局部改稿、分屏浏览器与产物分享 | 11 张 | | 第 08 册 | [多开不失控、自动命名、多 AI 编排与开源审查看板](./08-分册八-多开不失控自动命名多AI编排与开源审查看板实战.md) | 5 种状态灯、自动命名钩子、多 AI 编排与开源「对话审查看板」安装实战 | 6 张 | | 第 09 册 | [常驻 Bots、定时自动化、防休眠与两台电脑远程联动](./09-分册九-常驻Bots定时自动化防休眠手机远程与两台电脑联动.md) | 从零建第一个 Bot、关巡视和记忆维护省额度、定时任务模板、防休眠与双机联动 | 12 张 | | 第 10 册 | [外挂 ego lite 四层安全分工、高频排错与 7 步通关路线](./10-分册十-外挂ego-lite四层安全分工高频排错与7步通关路线.md) | 外挂浏览器四层零重叠安全分工、报错排查提示词、快捷键总表与 7 步起步 | 3 张 | | 交互网页 | [离线与 GitHub Pages 交互图解网页版](./index.html) | 左侧 10 册导航、跨册实时搜词、深浅色切换与点图全屏高清灯箱翻看 | 全 129 张 | ## 按你的身份选一条最快起步路线 1. **完全没碰过 AI 工具的纯新手（推荐按顺序读完前 5 册就动手）** - 先花 15 分钟看第 01 册和第 02 册，选定你第一家练手模型（没海外卡先充 10 元 DeepSeek 或智谱配 OpenCode，有现成订阅直接复用） - 跟着第 03 册和第 04 册把软件装好、切简体中文、把「Yolo 模式」关掉，在桌面建一个干净的测试文件夹跑通第一轮任务 - 第 05 册当工具字典查，前期只改「外观、代理、隐私与遥测」这 3 页，其余全部保持默认 2. **内容创作者、研究者与日常办公族（重点吃透第 06、07、08 册）** - 坚持第 06 册的「文件夹工作区模式」，把写作与资料按业务线拆成独立工位，不用学复杂的 Git 代码操作 - 把第 07 册的 Markdown 划词备注改稿和内置浏览器注释练熟，这两招能省掉一半来回复制粘贴的时间 - 同时开三四个窗口后，照第 08 册装上免费开源的「对话审查看板」，彻底解决切窗口漏看回复的老大难问题 3. **开发者与重度一人公司玩家（全册打通到第 09、10 册）** - 结合第 06 册的红绿差异逐行验货与官方工作树、检查点文档，把并行开发与回滚安全兜住 - 按第 09 册建起按岗位分工的常驻 Bot、第一时间关掉后台烧额度的定时巡视，再配好手机远程与家里主机的 Tailscale 双机联动 - 遇到需要登录外部网页操作的场景，严守第 10 册的四层浏览器分工与三条安全红线 "}, {"id": "ch-01", "title": "第 01 册：零基础概念扫盲与 Orca 定位全景", "short": "01-分册一-零基础概念扫盲与Orca定位全景", "text": "# 第 01 册：零基础概念扫盲与 Orca 定位全景 很多刚接触 AI 的朋友，打开一篇教程还没看两行就被满屏英文词吓退了。其实你完全不需要懂编程，也不需要背任何专业术语，这一册只用 10 分钟和 8 张精选实拍图，把两件最关键的事讲透：Orca 到底是什么东西，以及界面上老蹦出来的那几个高频词分别长什么样、点了会怎样 ## 一、先用大白话搞清：网页版 AI、黑框命令行、Orca 和云端机器人到底差在哪 平时大家用 AI，本质上绕不开下面这四种形态。看懂这张对照表，你就再也不会把「底层模型」和「桌面工作台」混为一谈： | 你见过的形态 | 代表产品 | 真实使用体验 | 各自最明显的短板 | | --- | --- | --- | --- | | 网页版聊天 | ChatGPT 网页、Claude 网页、豆包、Kimi | 点开浏览器打字就能聊，零安装门槛 | 不能直接帮你读写电脑硬盘里的整个项目文件夹，改长稿和批量整理全靠人工反复上传复制 | | 黑框命令行工具 | Claude Code、Codex、Gemini CLI、OpenCode | 能直接读你电脑里的文件夹、建文档、改代码、跑脚本 | 天生是一块黑底白字的命令行框，同时开五六个任务立刻分不清谁干完了、谁卡住了 | | 本地多 AI 桌面工作台 | **Orca（本手册主角）** | 把你电脑里装好的各家命令行工具统一放进一个中文图形界面，自带文件树、文档编辑器、红绿差异对比、内置浏览器、定时任务和手机遥控 | 本身不内置免费大模型，需要先配好至少一家底层 AI 账号或接口 | | 云端常驻机器人 | 各类跑在云端服务器里的托管助手 | 手机发消息就能干活，不依赖家里电脑开机 | 不在你的本机桌面和硬盘里，调本地素材库、改本地草稿和配合桌面软件始终隔一层墙 | 用一句最实在的话总结：**Claude、Codex、Antigravity、DeepSeek 这些是真正动脑干活的「员工」，而 Orca 是免费开源的「办公室加总控台」**。Orca 自己不卖模型会员，也不在你的模型费用上抽成，它做的事是把你的所有 AI 员工请进同一个干净的中文桌面窗口，给每人分一间互不打架的工位，让你像主管一样一眼盯住全部进度 下面这三张从 Orca 官方网站（`orca.dev`）实拍的全景图，先帮你建立对这款软件最直观的第一印象：首屏认准官方免费下载和 GitHub 开源仓库入口，避免搜到山寨打包版 ![图 f001：Orca官网首屏-免费开源多AI桌面工作台定位] 往官网中段和底部继续看，能一眼摸清 Orca 最核心的两件事：一是把多家 AI 放进同一张工作台并行推进，二是原生打通自备模型订阅、外部协作消息以及手机端随时审批 ![图 f002：Orca官网功能全景-多智能体并行协同示意] ![图 f003：Orca官网核心卖点与一线团队背书] ## 二、打开界面别发懵：5 个高频词看实拍图标一眼认清 新手打开软件最容易被几个翻译偏硬的词劝退。下面把出现频率最高的 5 个词全部拆成大白话，并附上真实界面实拍： ### 1. 插件（Plugin）：给工作台装扩展小零件 就像手机装应用、浏览器装扩展一样，插件用来给 Orca 增加主题配色、文档渲染器、侧栏看板或自定义命令。点开左侧「设置」拉到底部「实验性 - 插件」，左边那个**四个小方块的图标**就是插件入口（快捷键 `Cmd+Option+X`），右上角「+ 添加插件」可以直接贴 GitHub 仓库地址一键安装开源社区插件 ![图 f004：核心词实拍-插件Plugin入口图标与已装插件实例] ### 2. MCP 服务器（插头图标）：给 AI 插上操作外部工具的统一接口 不用去背它的英文全称，你就把它当成**电脑上的通用 USB-C 插口**。以前不同 AI 工具想连你的文档库、本地记忆库或浏览器，每家都要单独写一套接口；有了 MCP 开放协议以后，只要把工具插到 Orca 的「MCP 服务器」设置页（那个**电源插头图标**），你电脑里装的 Claude、Codex、Antigravity 都能统一调用，而且 Orca 还能一键接管你之前在别的软件里配好的 MCP 工具 ![图 f005：核心词实拍-MCP服务器插头图标与一键接管面板] ![图 f006：核心词科普-MCP开放协议官方网站介绍] ### 3. 技能（Skill）：教 AI 照固定套路干活的岗位说明书 如果说插件是给软件加界面零件、MCP 是给 AI 插外部工具，那「技能」就是**一份写给 AI 看的标准作业流程（SOP）文件夹**。比如你可以写一份「公众号去 AI 味审校技能」或「视频脚本核查技能」，以后只要提一句技能名，AI 就会严格按你定好的步骤、口吻和红线一步步交付，不用每次新开对话都重写几百字规矩 ### 4. 工作区（Workspace）与文件夹模式：给每个业务分一间独立房间 你可以把工作区理解成桌面上的独立项目工位：写文章建一个工作区、做研究建一个工作区、写脚本再建一个工作区。**非程序员零基础新手，请牢牢记住「文件夹工作区模式」**：你直接把电脑里放资料的普通文件夹导入 Orca，它在你的原文件夹里直接读写，绝不强迫你学复杂的 Git 分支和代码合并 ### 5. 常驻机器人（Bot）：记住岗位规矩与长期记忆的专属员工 普通对话窗口像临时工，聊完关掉下次还得重新交代背景。Bot 是常驻在你左侧栏的固定岗位员工，每个 Bot 自带两份纯文本档案：`SOUL.md`（写清它的身份、工作流程和绝对不能碰的红线）和 `MEMORY.md`（记录它记住的你的偏好与历史事实），以后打开它的窗口直接交代任务就能接着干 ## 三、官方扩展生态与更新频率怎么查 装完软件之后，如果你想找更多好看的浅色深色主题、图表编辑器，或者核对最新版本上线了哪些中文体验优化，直接打开 Orca 官网的插件生态页与更新日志页就能一目了然： ![图 f007：Orca官方插件生态与主题扩展入口] ![图 f008：Orca官方更新日志-高频迭代查阅入口] 搞清「Orca 是免费桌面总控台、真正干活的底层大模型需要你按需选配」这个最底层的逻辑之后，下一册（第 02 册）我们就专门帮你把「到底选哪家大模型与账号最划算、怎么避开封号与扣爆账单的坑」彻底算清楚 --- 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比](./02-分册二-怎么选底层模型与账号-预算场景与避坑全对比.md) "}, {"id": "ch-02", "title": "第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比", "short": "02-分册二-怎么选底层模型与账号-预算场景与避坑全对比", "text": "# 第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比 几乎所有纯零基础的新手，下载完 Orca 面临的第一道真正门槛都不是软件本身，而是下面这三个绕不开的问题：**「Orca 自己免费，那我到底该买哪家 AI？」「我没有海外信用卡，能不能先用十块钱人民币甚至免费跑起来？」「听说按量付费一晚上能扣爆几十美元，怎么防止花冤枉钱？」** 这一册把目前能放进 Orca 的全部主流底层模型路线，按「预算高低、使用场景、国内直连门槛」一次摊开对比，并且每一家都配上官方一手价目与开源入口实拍图，让你花 5 分钟直接拍板 ## 一、先看全景：Orca 到底支持哪些底层模型 打开 Orca 官方兼容清单就能看到，它原生支持超过 45 款命令行与本地大模型工具，彻底不把你绑死在任何一家厂商。你可以先装一家最合手的跑起来，等后面业务变重再把第二家、第三家请进同一个窗口分工干活： ![图 f009：Orca官方兼容底层AI智能体总表-45家全支持] 为了防止选择困难症，先把全部路线压成下面这张「三档预算选型速查表」，直接对号入座： | 你的预算与条件 | 首推组合 | 真实花费 | 最适合什么人 | 关键避坑点 | | --- | --- | --- | --- | --- | | 零元纯白嫖试水 | **Google AI Studio / Gemini CLI 免费档** 或 **OpenCode + OpenRouter Free 模型** 或 **本地 Ollama** | 0 元 | 从没用过 AI 工具，只想先零成本把 Orca 整套界面跑通看看效果 | 免费档并发额度有限，适合先学流程、别拿来跑大批量重活 | | 国内直连、没海外卡、轻度练手 | **OpenCode + DeepSeek / 智谱 GLM / Kimi / 通义千问** | 微信支付宝充 10 至 20 元按字数扣费 | 国内普通办公族、自媒体创作者，不想折腾海外银行卡和月租 | 务必在对应开放平台后台打开消费预警或设好余额上限 | | 每天高频干重活、已有海外订阅 | **Claude Pro（20 美元/月）** 或 **ChatGPT Plus（20 美元/月用 Codex）** 或 **Google Antigravity** | 约 140 至 150 元人民币/月 | 每天写长稿、做深度调研、写脚本或经营一人公司的重度用户 | 坚决不碰某宝低价共享号和不明中转站，极易封号且泄露本地隐私文稿 | ## 二、海外一线主力三强：写稿、写代码、视觉多图各自最强项 如果你本来就已经在用海外订阅，或者打算直接上公认效果最稳的第一梯队，认准下面这三家就够了——已经付过月费的订阅可以直接拿来驱动 Orca，一分钱不浪费 ### 1. 路线一：Anthropic Claude / Claude Code（长文写作、逻辑推理与指令遵循综合最强） 如果你的核心工作是写深度文章、拆复杂方案、整理知识库或者既写文字又改代码，Claude 依然是综合体验最稳的一档。普通用户直接开 **Claude Pro（月付 20 美元，按年更省）** 就能满足绝大多数日常重活；只有全天十几个小时高强度多开、额度经常撞顶时，才需要考虑 Max 或 Ultra 档位 ![图 f010：Claude官方套餐与定价页-Free与Pro档位对比] ![图 f011：Claude官方定价页下部-Max与按量计费差异] 想把 Claude 放进 Orca 干活，需要装它官方开源的终端工具 **Claude Code**。平时养成两个省额度习惯最管用：一是话题切换就新开窗口、不把几万字旧聊一直拖着走，二是长任务中途主动压缩上下文，避免每发一句话都把整本历史记录重新计费一遍 ![图 f012：Claude Code官方开源仓库-终端智能体入口] ![图 f013：Claude Code官方费用控制指南-省额度习惯] ### 2. 路线二：OpenAI Codex（执行干脆、修脚本改代码极稳，且支持多账号热切换） 如果你手里本来就有 **ChatGPT Plus（月付 20 美元）** 或 Pro 账号，千万别再多花一份冤枉钱，直接装上官方开源的 OpenAI Codex 就能立刻进 Orca 干活。Codex 最大的特点是写自动化脚本、改配置文件和排查代码逻辑非常扎实，而且 Orca 原生内置了 **Codex 多账号热切换**——主力号额度触发限流时，一键切到备用号能无缝续上当前对话，不用从头交代背景 ![图 f014：OpenAI Codex官方开源仓库-ChatGPT订阅直接复用] ![图 f015：Orca专属杀手锏-Codex多账号热切换指南] ### 3. 路线三：Google Antigravity 与 Gemini CLI（超长上下文、视觉审美强、低门槛免费体验） 如果你经常需要一次性喂给 AI 几十篇资料、做全库跨文档梳理、或者打磨网页视觉与多图排版，谷歌生态的 **Antigravity** 和开源的 **Gemini CLI** 是性价比极高的主力选择。Google AI Studio 更是提供了门槛极低的免费体验入口，非常适合零基础新手先零成本试水 ![图 f016：Google Gemini官方定价页-免费体验与按量标准] ![图 f017：Google Gemini CLI官方开源仓库] ![图 f018：Google AI Studio官方入口-快速体验与密钥管理] ## 三、国内直连与零月租方案：没海外卡也能十块钱跑通全套 Orca 很多国内纯新手一看到 20 美元月费和海外信用卡就直接劝退了。其实你完全可以先用**十块钱人民币甚至零元**在 Orca 里把整套工作流跑顺，等真觉得每天都离不开它、效率明显翻倍了，再去考虑包月会员 ### 1. 万能开源转接壳：OpenCode（装这一个工具，通接国内外几十家模型） **OpenCode** 是目前社区非常火的免费开源命令行智能体，支持 Orca 原生中文聊天界面。它最大的好处是不绑死任何一家厂商——你可以在里面自由填 DeepSeek、Kimi、智谱 GLM、通义千问、OpenRouter 或本地 Ollama 的接口密钥，想切哪家模型随时切 ![图 f019：万能开源转接壳OpenCode官网-一个壳通接几十家模型] ### 2. 国产四大直连高性价比模型：DeepSeek、智谱 GLM、Kimi、通义千问 Qwen 这四家全部支持国内网络直连、人民币微信支付宝充值，按实际消耗字数扣费，充 10 到 20 元就能高强度练手好几周： - **DeepSeek（深度求索）**：推理与文字性价比极高，配合缓存命中价格低到几乎感觉不到花钱，非常适合做纯新手的第一笔 10 元练手费 ![图 f020：DeepSeek官方按量计费价目表-十元级零门槛练手] - **智谱 GLM（BigModel）**：全中文计费后台清晰透明，而且 Orca 官方文档专门写了一整篇如何在 Orca 里接入国产 GLM 大模型的实操指南，照着填环境变量就能直接跑 ![图 f021：智谱BigModel官方定价页-国产GLM直连方案] ![图 f022：Orca官方实操指南-在Orca里接入国产GLM大模型] - **Kimi（月之暗面）**：长文本阅读与中文口语润色体验舒服，开放平台文档全中文、上下文缓存计费明明白白 ![图 f023：Kimi开放平台官方定价页-长文阅读与中文润色] - **通义千问 Qwen（阿里云百炼 + 开源 Qwen Code）**：阿里云百炼经常提供新用户免费体验额度，而且阿里官方开源了自己的终端助手 `qwen-code`，装好就能直接放进 Orca 干活 ![图 f024：阿里云百炼通义千问模型与计费总览] ![图 f025：阿里开源终端助手Qwen Code官方仓库] ### 3. 聚合模型广场 OpenRouter 与零联网本地离线模型 Ollama - **OpenRouter**：想一口气横向实测几十家模型好不好用，不用去每个官网挨个注册账号。在 OpenRouter 模型广场里能直接筛选标有 `Free` 的零元模型，先免费测出合胃口的那一款再决定付费 ![图 f026：OpenRouter全球聚合模型广场-筛选免费档试水] - **Ollama（纯本地离线免费）**：如果你的电脑内存有 16GB 以上，又有一批极度私密、绝不想发给任何云端服务器的个人笔记或财务草稿，可以直接装 Ollama 把开源模型下载到自己硬盘里跑，断网都能对话，彻底零月租、零外发 ![图 f027：Ollama纯本地离线大模型-断网零月租保护隐私] ## 四、给纯新手的三条选型与省钱铁律 1. **不想办海外卡、只想花十块钱先体验**：直接注册 DeepSeek 或智谱 GLM 充 10 元拿一个接口密钥，配合第 03 册装 OpenCode 接进 Orca 2. **已经有 ChatGPT Plus、Claude Pro 或谷歌账号**：什么新会员都不用买，直接用你手头现成的账号进第 03 册安装对应命令行工具 3. **三条保命底线**：坚决不碰第三方低价共享号和野鸡中转站（极易封号且存在文档泄露风险）；先跑熟一家再开第二家；用按量接口时务必去官网后台把每月消费上限设成 5 到 10 美元，睡着觉也不会被跑飞的任务扣爆账单 ## 五、延伸阅读：各厂商与 Orca 接入官方直达表 | 延伸主题 | 官方一手链接 | 什么时候点进去查 | | --- | --- | --- | | Orca 兼容的全部 45+ 智能体清单 | [Supported Agents](https://orca.dev/docs/agents/supported-agents) | 想核对自己常用的某款小众 AI 工具能不能接进 Orca | | Claude Code 进阶安装与配置层级 | [Claude Code Docs](https://code.claude.com/docs/en/overview) | 需要查全局规则与项目规则优先级或排错安装参数 | | Orca 官方 Claude Code 接入指南 | [Claude Code in Orca](https://orca.dev/docs/agents/claude-code) | 核对聊天模式、状态检测与授权细节 | | Orca 官方 Codex 接入与热切换 | [Codex in Orca](https://orca.dev/docs/agents/codex) | 需要配双号限流热切换或审批级别 | | Orca 官方 Antigravity 接入指南 | [Antigravity CLI Setup](https://orca.dev/docs/agents/antigravity-cli) | 使用谷歌 Antigravity 多账号与长上下文能力 | | 已有 Cursor / Hermes 订阅直接复用 | [Cursor CLI in Orca](https://orca.dev/docs/agents/cursor-cli) | 已经买了 Cursor 订阅不想浪费、想并排收进 Orca 管理 | 选定你的第一家底层模型之后，马上翻开第 03 册，跟着图文一步步把电脑地基、底层 AI 和 Orca 全部装好 --- 上一册：[第 01 册：零基础概念扫盲与 Orca 定位全景](./01-分册一-零基础概念扫盲与Orca定位全景.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手](./03-分册三-从零下载与安装-从未碰过电脑命令行的保姆级手把手.md) "}, {"id": "ch-03", "title": "第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手", "short": "03-分册三-从零下载与安装-从未碰过电脑命令行的保姆级手把手", "text": "# 第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手 如果你长这么大从来没打开过电脑的「终端（黑框命令窗口）」，这一册就是专门为你写的。下面全部按「点哪里、输什么、看到什么字样算成功」拆成 4 个傻瓜步骤，全程不用懂任何代码原理，10 分钟内把电脑地基、底层 AI 和 Orca 全部装完 ## 第 1 步：先花 10 秒查清你的电脑芯片（防止下错安装包） - **Mac 用户**：点屏幕最左上角的苹果图标，选「关于本机」，看「芯片 / 处理器」这一行——写着 `Apple M1 / M2 / M3 / M4` 的就是 **Apple Silicon（ARM64）**，写着 `Intel` 的就是 **Intel（x64）** - **Windows 用户**：绝大多数家用和办公笔记本都是 **Windows 10/11 64 位（x64）**；只有极少数新款高通骁龙轻薄本才是 ARM64 顺便教你怎么打开「终端」：Mac 按 `Cmd+空格` 输入「终端」回车；Windows 点左下角开始菜单搜「PowerShell」打开。后面凡是让你复制的命令，贴进去按一下回车就行，屏幕滚动停下来重新出现光标就代表跑完了 ## 第 2 步：装好三样最轻量的地基工具（Node.js、Homebrew、Git） 这三样都是全球最通用的免费开源基础组件，装完之后几乎所有主流 AI 命令行工具都能一行装通： ### 1. 安装 Node.js（认准绿色 LTS 长期支持版） 打开中文官网 `nodejs.org/zh-cn`，直接下载标有 **LTS（长期支持版）** 的安装包，双击一路点「继续 / 下一步」装完就行。千万别去点旁边的最新实验版（Current），老版本才最稳 ![图 f028：装机前置1-Node.js中文官网首页认准LTS长期支持版] ![图 f029：装机前置1-Node.js中文全平台安装包下载页] 装完打开终端输入 `node -v` 回车，只要屏幕弹出一串 `v22.x.x` 或 `v24.x.x` 这样的版本号，就说明 Node.js 已经彻底装好了 ### 2. Mac 用户选装软件管家 Homebrew（一行命令省去以后找安装包） Mac 朋友打开中文官网 `brew.sh/zh-cn/`，把页面正中间那一行安装命令完整复制贴进终端回车，按提示输入开机密码（输密码时屏幕不会显示星号，盲打完直接回车）等待几分钟即可装完 ![图 f030：装机前置2-Mac软件管家Homebrew中文官网] ### 3. 安装 Git（就算不写代码也强烈建议装，它是红绿对比和一键撤销的底座） 很多人听到 Git 就以为是程序员专用。其实在 Orca 里，你想看清「AI 刚才到底把我的文章删了哪句话、改了哪几个字」，以及不满意时单段一键撤销，底层靠的就是 Git。打开 `git-scm.com/install/` 按你的系统挑对应入口安装即可： ![图 f031：装机前置3-Git官方全平台下载总入口] - **Mac 最省事装法**：在终端输入 `brew install git` 或 `xcode-select --install` 回车即可 - **Windows 最省事装法**：点开 Windows 安装页下载 64 位安装包，全部按默认选项一路点「Next」装完 ![图 f032：Git macOS官方安装指引] ![图 f033：Git Windows官方安装包下载页] ## 第 3 步：安装并登录你在第 02 册选好的那一家底层 AI 记住一个顺序：**先在终端里装好并登通你选的那一家 AI，再去打开 Orca，这样 Orca 一启动就能自动认出它，免去手动配路径的麻烦**。按你在第 02 册拍板的路线，任选其中一行复制进终端执行即可： | 你选的路线 | 终端安装命令（复制一行回车） | 首次登录与验收方法 | | --- | --- | --- | | 国内直连十元练手（OpenCode） | `npm install -g opencode-ai` | 终端输入 `opencode`，按中文或英文提示填入 DeepSeek / 智谱 / Kimi 密钥，能回复你好即通过 | | Claude Pro 订阅（Claude Code） | `npm install -g @anthropic-ai/claude-code` | 终端输入 `claude`，自动弹浏览器登录你的官方 Claude 账号，能正常回话即通过 | | ChatGPT Plus 订阅（Codex） | `npm install -g @openai/codex` | 终端输入 `codex`，按提示登录官方 OpenAI 账号，能正常回话即通过 | | 谷歌免费体验（Gemini CLI） | `npm install -g @google/gemini-cli` | 终端输入 `gemini`，自动弹浏览器登录谷歌账号，能正常回话即通过 | | 纯本地断网免费（Ollama） | 去 `ollama.com/download` 下载安装包双击装好 | 终端输入 `ollama run qwen2.5:7b` 拉取模型，能离线对话后再用 OpenCode 接入 Orca | 如果跑 `npm install -g` 时碰到「权限不足（EACCES）」报错，不要慌，Mac 在命令最前面加一个 `sudo ` 再回车输开机密码；如果网络卡住下载不动，核对一下自己的网络代理设置再重试一遍 ## 第 4 步：下载并安装主角 Orca 桌面端 打开 Orca 官方下载页 `orca.dev/download`，按第 1 步查好的电脑芯片点对应安装包： - **Mac 用户**：下载 Apple Silicon（M1 至 M4）或 Intel 对应的 `.dmg` 文件，双击打开后把 Orca 图标拖进旁边的「应用程序（Applications）」文件夹；习惯用 Homebrew 的也可以直接在终端运行 `brew install --cask stablyai/orca/orca` - **Windows / Linux 用户**：直接点击下方对应的 Windows 安装包或 Linux AppImage 下载运行即可 ![图 f034：下载主角Orca-官方全平台安装包选择页] ![图 f035：Orca官方下载页下部-Windows与Linux版本说明] Mac 首次打开从官网下载的开源软件时，如果系统弹出「无法验证开发者」提示，去「系统设置 - 隐私与安全性」往下滚找到提示栏点一下「仍要打开」即可正常放行 所有底座和软件全部装齐了！下一册（第 04 册），我们带你直接看**从未登录过账号的纯净空白环境首次启动全过程**，4 步向导该点哪、英文怎么一秒切中文、哪颗保命开关必须立刻关掉，全部 1 对 1 实拍演示 --- 上一册：[第 02 册：怎么选底层模型与账号——预算、场景与避坑全对比](./02-分册二-怎么选底层模型与账号-预算场景与避坑全对比.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置](./04-分册四-纯隔离空白环境首次启动-4步欢迎向导到首轮配置全实拍.md) "}, {"id": "ch-04", "title": "第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置", "short": "04-分册四-纯隔离空白环境首次启动-4步欢迎向导到首轮配置全实拍", "text": "# 第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置 很多教程截图都是作者用了大半年之后的老工作台，满屏密密麻麻的项目和自定义插件，纯新手第一次双击打开 Orca 看到的画面根本对不上号。这一册我们专门在**纯隔离的空白环境**里拉起了一套从未登录过账号、从未建过项目的全新 Orca，从第 1 秒蹦出来的 4 步欢迎向导一直拍到进入主界面，把每一个要点的按钮和保命开关全部标清 ## 一、第 1 步欢迎向导（1/4）：先切简体中文，再选「聊天界面」 第一次双击打开 Orca，会弹出全屏居中的 4 步初始化向导。先看默认识别到中文系统时的第 1 步画面——系统默认帮你勾选好了左侧的**「聊天界面（推荐）」**，纯新手直接保持这个选项就行，完全不用面对右侧吓人的黑框终端 ![图 f036：首次启动欢迎向导1-4-选聊天界面还是终端] 如果你的电脑系统是英文环境，或者一打开蹦出来的是满屏英文 `How do you want to work with agents?`，**千万别慌、也别自己去网上找来路不明的汉化补丁**。Orca 原生自带完整的简体中文界面，认准右上角的 `Language` 图标点一下，就能直接切回中文： ![图 f037：纯英文系统首次打开对照-先认右上Language一键切中文] 点开右上角 `Language` 之后会弹出居中的语言选择框：直接点中「中文（简体）Chinese · your device」这一行，再点右下角黑色确认按钮，整套界面立刻变成简体中文，连重启软件都不用 ![图 f038：首次启动语言弹窗-内置简体中文免装汉化包] ![图 f039：选中简体中文生效状态-点继续进入下一步] 切完中文、确认左侧「聊天界面」处于勾选状态后，点右下角黑色「继续」按钮进入第 2 步 ## 二、第 2 步欢迎向导（2/4）：选默认 AI + 必须立刻关掉「Yolo 模式」 第 2 步是整套初始化里**最重要、最保命的一屏**。Orca 会自动扫描你电脑里在第 03 册装好的底层 AI 工具（比如 Codex、Claude Code、Antigravity、OpenCode），点开下方「再显示 41 个智能体」还能看到全部兼容清单 **新手保命红线：盯紧底部那个「Yolo 模式」开关！** 部分新版本默认会把 Yolo 模式打开——它的意思是「允许 AI 不经过你同意就直接改文件、跑命令」。刚上手阶段务必先把它右侧的开关**点成关闭状态**，让所有修改和危险命令都先弹窗问你「同不同意」，安全感直接拉满 ![图 f040：首次向导2-4实操-选默认AI并关掉Yolo模式保命] 选好你的默认主力 AI、确认关掉 Yolo 模式后，点右下角「继续」进入第 3 步 ## 三、第 3 步与第 4 步向导（3/4 与 4/4）：挑护眼主题与开启完成提醒 - **第 3 步（外观主题）**：颜色模式建议保持「系统 · 跟随系统」（白天浅色护眼、晚上自动切深色），下方直接点选内置的 Orca 浅色、GitHub 或 VS Code 配色卡片，随时都能在设置里换 ![图 f041：首次向导3-4-浅色深色外观与内置配色主题挑选] - **第 4 步（桌面通知）**：强烈建议打开系统通知并点一次「发送测试通知」听一声提示音。以后让 AI 跑几分钟的长文整理或脚本任务时，你可以放心切出去回微信或喝杯水，它干完活或者卡在权限审批时会自动响铃叫你回来 ![图 f042：首次向导4-4-允许桌面通知与提醒音效配置] ## 四、首次进入主界面：看懂三步引导气泡、首次信任提示与两个万能入口 点完第 4 步「继续」，你就正式进入 Orca 主界面了。第一次进来屏幕上会弹出几张新手引导卡片，别被它们吓到，30 秒认清每个卡片在说什么： 1. **顶部 1/3 引导与首次目录信任提示**：顶栏 `+` 号下方会提示「从这里启动新智能体」，随时可以并排多开对话、终端或内置浏览器；如果中间终端出现 `Trust this folder?`（是否信任此文件夹），只要确认路径是你自己新建的干净测试目录，直接按回车选 `1. Trust and continue` 放行即可；同时注意左侧工位卡片会立刻亮起琥珀色「需要你」提醒，养成先处理「需要你」的好习惯就不会卡壳 ![图 f043：首次进主界面-顶部加号1-3引导与首次信任文件夹] 2. **2/3 分屏引导与卡片显示自定义**：点完下一步会提示按 `Cmd+D` 可以左右分屏并排对照，最右侧就是当前工作区的文件资源管理器；中间弹出的「Customize your cards」气泡让你勾选左侧工位卡片要不要显示路径、端口和备注，选完点黑色「Got it」收起即可 ![图 f044：首次进主界面-2-3分屏引导与右侧文件树初识] ![图 f045：首次信任目录提示与工作区卡片自定义气泡] 3. **最后记住两个永远不会让你迷路的万能入口**： - 左上角**「入门清单」**：随时点开核对还有哪项新手能力没配齐，熟悉之后点右侧「隐藏」就能收得干干净净 - 左上角**「搜索」或直接按 `Cmd+K`（Windows 按 `Ctrl+K`）**：全局万能跳转框，输入两三个中文关键词，一秒直达历史对话、项目文件或某个具体设置页 ![图 f046：左侧入门清单-实时追踪新手8项上手进度] ![图 f047：全局搜索弹窗Cmd+K-一秒直达旧对话文件与设置项] 走完这 4 步向导，你的 Orca 已经处于干净、中文、安全可控的最佳起步状态。下一册（第 05 册），我们把左下角小齿轮里的**全部 37 页中文设置**分成「必改 3 页、高频提效、进阶联动、保持默认」四批逐页体检，让你以后再也不会对密密麻麻的设置菜单发怵 --- 上一册：[第 03 册：从零下载与安装——从未碰过电脑命令行的保姆级手把手](./03-分册三-从零下载与安装-从未碰过电脑命令行的保姆级手把手.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 05 册：全部 37 页中文设置体检与必改避坑清单](./05-分册五-全部37页中文设置深挖体检-含展开子菜单与必改避坑.md) "}, {"id": "ch-05", "title": "第 05 册：全部 37 页中文设置体检与必改避坑清单", "short": "05-分册五-全部37页中文设置深挖体检-含展开子菜单与必改避坑", "text": "# 第 05 册：全部 37 页中文设置体检与必改避坑清单 点开 Orca 左下角小齿轮（或直接按 `Cmd+,`）进入「设置」后，很多新手一眼看到左侧三十多项菜单就会发懵：哪些必须改？哪些乱改会出大事？这一册我们在纯隔离空白环境里，把**全部 37 个中文设置页加 5 个核心交互展开态（共 42 张无弹窗纯净实拍图）**按轻重缓急拆成四批——刚装完你只需要花 5 分钟改完第一批 3 页，其余全部当字典按需翻查就行 ## 第一批：刚装完 5 分钟内必须立刻核对的 3 页（保命防踩坑） ### 1. 外观：切简体中文、调字体与全局缩放 如果首次向导没切中文，或者觉得屏幕字太小看久了累眼睛，第一时间进「外观」：找到蓝框标出的「语言」下拉项选「中文（简体）」，下方直接调用户界面缩放比例和浅深色主题 ![图 f048：必改1-外观设置页-切简体中文调缩放与字体] ### 2. 代理：全软件最关键的一页，把默认权限改回「请求批准」 这一页同时管三件大事：新开智能体默认用聊天界面还是黑框终端、默认调用哪家 AI，以及**默认权限级别**。往下滚点开「权限」下拉菜单，纯新手务必把「完全访问」果断改成**「请求批准」**——以后 AI 每次准备修改硬盘文件或跑高风险命令都会先问你点头。注意：改完默认权限只作用于后面新建的对话，老窗口不受影响 ![图 f049：必改2-代理设置页-默认打开方式与默认AI配置] ![图 f050：必改2展开-点开默认权限下拉框把完全访问改回请求批准] ### 3. 隐私与遥测：关闭匿名数据上报 装完软件把「共享匿名使用数据」开关拨到关闭，让你的本地操作记录尽可能只留在自己的电脑硬盘里 ![图 f051：必改3-隐私与遥测设置页-关闭匿名统计上报] ## 第二批：用熟练后最值得配的 12 页高频提效设置 第一周跑通基础写稿和问答后，第二周按需把下面这批设置配齐，日常效率会直接上一个台阶： - **MCP 服务器与一键添加弹窗**：点进「MCP 服务器」不仅能一键接管电脑里已配好的外部工具，点「添加服务器」还能从官方内置的 21 个高频连接器（GitHub、Vercel、Notion、Linear 等）里直接一键挂载，或点右上「+ 自定义服务器」接自己的本地工具 ![图 f052：提效页-MCP服务器-统一给各家AI插上外部工具] ![图 f053：提效页展开-添加MCP服务器弹窗-21个常用服务一键接入] - **AI 提供商账户、聊天界面与输入编辑**：多账号用户在「AI 提供商账户」集中管理登录态与 Codex 热切换；「聊天界面」用来切换每家智能体默认走聊天还是命令行、调整文字对比度；「输入与编辑」则控制中键粘贴与输入习惯 ![图 f054：提效页-AI提供商账户-多账号管理与Codex热切换] ![图 f055：提效页-聊天界面-调教AI回复气泡与代码展示样式] ![图 f056：提效页-输入与编辑-自定义发送键与编辑器习惯] - **语音输入与桌面通知**：在「语音」里下载一套免费本地离线语音模型（推荐 Whisper Large v3 Turbo 或 SenseVoice），以后按 `Cmd+E` 直接开口说长需求，音频绝不离开本机；在「通知」里保留「智能体任务完成」和「智能体需要输入」两项开关，跑长活不用死盯屏幕 ![图 f057：提效页-语音输入-本地离线语音转文字免打字] ![图 f058：提效页-通知设置-跑长任务时仅在完工或需审批时提醒] - **快捷键总表与实时搜索**：完全不用死背组合键，进「快捷键」在顶部搜索框直接敲「浏览器」「对比」「工作区」这类中文词，一秒就能反查对应快捷键，还能按个人习惯改键 ![图 f059：提效页-快捷键总表-全部高频动作一键查阅或改键] ![图 f060：提效页展开-快捷键实时搜索框一秒找功能键位] - **内置浏览器、统计与使用情况**：在「浏览器」里管理内置网页工具和授权选项；每周打开一次「统计和使用情况」，一眼复盘各家模型的额度消耗与高频工位，心里有账不超支 ![图 f061：提效页-内置浏览器-调整分屏预览与页面注释参数] ![图 f062：提效页-统计与使用情况-按周复盘对话频次与用量] - **插件市场与从 GitHub 一键安装**：拉到最底部进入「插件」，点右上「+ 添加插件」选「从 Git URL」就能直接贴入 GitHub 开源仓库地址（比如第 08 册要装的免费开源「对话审查看板」）一键安装 ![图 f063：提效页-插件市场-安装主题编辑器与开源审查看板] ![图 f064：提效页展开-点添加插件选择从GitHub地址一键安装] ## 第三批：进阶自动化、多端联动与工作流设置（15 页，按需查阅） 等你开始搭建多岗位 AI 团队、玩定时任务或者两台电脑远程协同，再回头翻看下面这几组设置： - **Bots、自动化、编排与计算机控制**：这四页是 Orca 进阶自动化的总开关——「Bots」管全部常驻岗位助手，「自动化」管定时巡检总开关，「编排」管主控拆活派给多个子助手，「计算机控制」仅在需要 AI 操作其他原生桌面窗口时按需开启 ![图 f065：进阶页-Bots全局设置-常驻岗位助手统一入口] ![图 f066：进阶页-自动化设置-定时巡检任务的全局开关与默认项] ![图 f067：进阶页-编排设置-主控AI拆分任务派给多个子助手] ![图 f068：进阶页-计算机控制-允许AI后台读取辅助窗口界面] - **通用、Orca 账户、移动端配对与远程服务器**：单机使用 Orca 完全不用登录「Orca 账户」；想用手机在外面看进度和点审批时再去「移动端」扫码配对；家里有台式机主力干活、出门带轻薄本遥控时，进「远程 Orca 服务器」点「+ 添加服务器」贴入配对地址即可打通 ![图 f069：进阶页-通用设置-开机自启更新频率与默认编辑器] ![图 f070：进阶页-Orca账户-无需登录即可完整使用本地功能] ![图 f071：进阶页-移动端配对-手机App扫码远程查看进度与审批] ![图 f072：进阶页-远程Orca服务器-配Tailscale两台电脑联动] ![图 f073：进阶页展开-添加远程Orca服务器连接方式菜单] - **集成、产物、分享技能与分享链接管理**：开发团队在「集成」里连 GitHub / GitLab；想把本地 Markdown 或网页生成在线只读链接给别人看时用到「产物」「分享技能」，所有曾经发出去的链接都可以在「分享链接」里统一查看或随时一键撤销 ![图 f074：进阶页-集成设置-打通GitHub、Linear与外部服务] ![图 f075：进阶页-产物设置-把本地文稿网页生成在线只读链接] ![图 f076：进阶页-分享技能-把个人沉淀的SOP打包成技能复用] ![图 f077：进阶页-分享链接管理-统一查看或随时撤销已外发链接] - **代理会话搜索、任务来源、快捷命令、macOS 权限与入门清单**：开启「代理会话搜索」可按关键词搜回几天前的跨窗口讨论；「快捷命令」把高频长提示词存成斜杠指令；遇到语音没声或目录打不开，去「macOS 权限」一眼排查麦克风、辅助功能与完全磁盘访问授权 ![图 f078：进阶页-代理会话搜索-按关键词检索历史跨窗口对话] ![图 f079：进阶页-任务来源-接入外部工单系统的卡片列表] ![图 f080：进阶页-快捷命令-把常用长提示词存成斜杠指令一键调用] ![图 f081：进阶页-macOS系统权限体检-排查通知麦克风与文件读写] ![图 f082：进阶页-设置内入门清单入口-随时核对未完成初始化项] ## 第四批：保命别乱动或纯开发者专用设置（7 页，纯新手直接保持默认） - **工作区清理（重点避坑）**：**切忌手滑打开自动清理规则**，纯新手请把这里的自动删除开关全部保持关闭，防止软件把你搁置了几天的素材或草稿工作区自动清掉 ![图 f083：保命避坑-工作区清理-纯新手保持关闭千万别乱勾自动删除] - **Git 和源代码控制、终端、手机模拟器、SSH 主机、高级、实验性**：下面这 6 页全部面向重度程序员或运维场景，日常写作与通用办公 100% 保持出厂默认最稳定、绝不折腾 ![图 f084：跳过保持默认-Git和源代码控制-非程序员无需改动] ![图 f085：跳过保持默认-终端设置-Shell路径与等宽字体参数] ![图 f086：跳过保持默认-手机模拟器-移动App开发者专用] ![图 f087：跳过保持默认-SSH主机-连接远端Linux服务器专用] ![图 f088：跳过保持默认-高级设置-底层缓存与诊断参数别乱改] ![图 f089：跳过保持默认-实验性功能-未稳定测试开关求稳别乱开] 全部 37 页中文设置体检结束！想查某一项冷门底层参数含义，也可以直接翻官方完整字典：[Settings Reference](https://orca.dev/docs/reference/settings)。下一册（第 06 册），我们正式把文件放进工作区，带你吃透主界面五块区域、文件夹模式、工作区板，以及怎样用红绿差异对比逐行验货 --- 上一册：[第 04 册：纯隔离空白环境首次启动——4 步欢迎向导到首轮保命配置](./04-分册四-纯隔离空白环境首次启动-4步欢迎向导到首轮配置全实拍.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货](./06-分册六-主界面五区工作区板文件夹模式与红绿对比验收.md) "}, {"id": "ch-06", "title": "第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货", "short": "06-分册六-主界面五区工作区板文件夹模式与红绿对比验收", "text": "# 第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货 配完基础设置，这一册带你真正上手干活。你会彻底搞明白四件决定日常体验的核心操作：主界面五块区域分别管什么、怎么用「工作区板」统筹全局、非程序员和程序员怎么选文件夹模式与 Git 工作树，以及 AI 改完文稿或代码后怎么用「红绿差异对比」三秒验货 ## 一、一张图认清主界面五块区域与左侧四层结构 不管你同时开多少个项目和窗口，Orca 主界面永远是下面这五块固定布局： 1. **最左侧固定导航栏（四层结构）**：从上到下依次是「全局入口（搜索、入门清单、任务、自动化）」「Bots 常驻岗位列表」「项目与工作区列表」，以及最底部的「设置小齿轮与帮助问号」 2. **顶部标签栏**：同一个工作区里，可以像浏览器一样并排打开多个 AI 聊天、黑框终端、Markdown 文档和内置网页，点 `+` 号随时加标签 3. **正中间主工作区**：核心对话记录、输入框、文稿编辑和网页预览都在这里展开，还能随时左右拆分成多窗格对照 4. **最右侧辅助面板**：一键切换「文件资源管理器（按名称或全文搜文件）」与「源代码控制红绿验货面板」 5. **最右下角状态栏**：藏着超实用的咖啡杯防休眠三档菜单、快捷终端和当前改动文件数提醒 ![图 f090：纯净工作台全景-主界面五块区域与左侧四层结构] ## 二、工作区板与卡片选项：同时管五六个项目也不乱 当你手头同时推进写稿、选题调研、脚本开发好几个业务线，左侧树状列表上下翻找会变慢。这时点左侧底部进入**「工作区板」**，所有分散的工位会立刻摊成一张全局可视化看板：顶部输入关键词一秒搜工位，把当前最急的项目拖进「已固定」置顶，下面按 `Todo / In progress / In review` 泳道列拖动卡片追踪推进状态 ![图 f091：纯净工作区板全景-全局搜索置顶与泳道列拖拽] 如果觉得左侧边栏的卡片信息太挤，点项目栏旁的滑块图标打开「工作区选项」，可以自由切换按状态还是按项目分组、隐藏长期休眠的旧工位；需要为同一个项目新拆一个互不干扰的工位时，直接点项目旁边的 `+` 号即可 ![图 f092：工作区选项菜单-自定义左侧工位卡片显示信息] ![图 f093：点击加号新建工作区弹窗-为同一项目拆分独立工位] ## 三、文件夹模式 vs Git 工作树：一句话分清绝不选错 新手导入项目时最容易卡在「到底选文件夹还是选 Git 工作树」： - **写文章、整理资料库、做运营与日常办公（90% 的非程序员）**：**一律坚持「文件夹模式」**。直接把你电脑里的普通项目文件夹导进 Orca，AI 就在原目录里帮你整理和改稿，零学习门槛，也不用管什么分支合并 - **写代码的软件开发者**：才需要用到 Git 工作树（Worktree），把同一个代码仓按任务拆成多个物理隔离的子目录和独立分支，让两三个 AI 同时改首页、修接口又互不覆盖，还支持用 `.worktreeinclude` 自动拷贝 `.env` 本地配置、用检查点（Checkpoints）一键回档 把干净的演示项目文件夹导入后，按 `Cmd+Shift+E` 打开右侧「文件资源管理器」，所有 Markdown 草稿、演示网页和脚本文件都会整齐列出；顶部一键切到「内容」还能秒搜几百篇文档里的任意一句话 ![图 f094：右侧文件资源管理器-清晰查看演示项目全部文稿与网页] ## 四、AI 改完文件怎么验货：红绿差异对比三道保命底线 以前用网页版 AI 改稿最让人抓狂的是：它把两千字重写了一遍，你根本看不出它悄悄删掉了哪句好话、编造了哪串假数据。在 Orca 里，只要 AI 改完本地文件，立刻按 **`Cmd+Shift+G`（Windows 按 `Ctrl+Shift+G`）** 切到右侧「源代码控制」面板，所有被改动的文件都会带红绿行数统计排好队： ![图 f095：按Cmd+Shift+G打开源代码控制-集中核对AI改过的文件] 随便点开一个被改动的文件，中间就会摊开最直观的**红绿对照视图**——**红底减号是原文被删掉的部分，绿底加号是 AI 改写或新增的部分**，完全不用懂代码也能一眼看透每一处修改： ![图 f096：文稿级红绿对比实景-一眼核对AI到底删了哪句改了哪句] ![图 f097：代码级红绿对比实景-三道安全底线核对零翻车] 每次验收 AI 改动，守住下面三条底线就绝对不会翻车： 1. **先查文件清单**：确认右侧列表里只出现了你允许它动的目录和文件，绝没有误改无关项目 2. **再扫隐私与事实**：顺着绿底新增行快速扫一眼，确认没混入邮箱、账号密码、个人路径或胡编的数据 3. **局部不满意单段撤销**：把鼠标移到某一段绿底改动左侧，直接点撤销箭头就能只把这一段退回原文，绝不伤及其他满意段落；也可以点行号旁加号贴一句返工意见让 AI 精准重改 ## 五、延伸阅读：开发者进阶工作树与工单联动官方文档 | 进阶主题 | 官方一手链接 | 适用场景 | | --- | --- | --- | | Git 工作树并行开发原理 | [Worktrees](https://orca.dev/docs/concepts/worktrees) | 多个 AI 同时改同一代码仓不同分支互不覆盖 | | 自动拷贝本地环境配置 | [orca.yaml & .worktreeinclude](https://orca.dev/docs/concepts/worktreeinclude) | 新建工作树自动复制 `.env` 与执行初始化脚本 | | 一键回档检查点机制 | [Worktree Checkpoints](https://orca.dev/docs/concepts/checkpoints) | AI 大改出错时一键退回改动前的干净快照 | | 逐行红绿审阅与批注返工 | [Annotate AI Diff](https://orca.dev/docs/workflows/annotate-diff) | 在对比行上点加号贴返工意见汇总发给 AI | | 独立工作区内置浏览器 | [Per-worktree Browser](https://orca.dev/docs/workflows/per-worktree-browser) | 多个开发分支各自跑独立预览端口不串号 | | 远端 Linux SSH 工作树 | [SSH Worktrees](https://orca.dev/docs/remote/ssh-worktrees) | 本地 Orca 界面直连远端 Linux 服务器开发 | | GitHub / Linear / Jira 工单集成 | [Hosted Reviews & Issues](https://orca.dev/docs/integrations/hosted-reviews) | 直接从工单卡片拉起新工作区交给 AI 动手 | 学会工作区管理和红绿验货之后，下一册（第 07 册）带你练会日常使用频率最高、最容易让人上瘾的三把提效利器：输入框与标签多开、Markdown 划词局部改稿，以及内置浏览器实时预览与产物分享 --- 上一册：[第 05 册：全部 37 页中文设置体检与必改避坑清单](./05-分册五-全部37页中文设置深挖体检-含展开子菜单与必改避坑.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释](./07-分册七-对话终端互切Markdown划词改稿与内置浏览器注释.md) "}, {"id": "ch-07", "title": "第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释", "short": "07-分册七-对话终端互切Markdown划词改稿与内置浏览器注释", "text": "# 第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释 前六册已经把安装、选模型、配置和工作区基础全部铺平。这一册专攻日常用得最多、最能拉出效率差距的三把杀手锏：**看懂聊天输入框高频动作、用 Markdown 划词备注精准改稿、用分屏内置浏览器边改边看** ## 一、聊天输入框与顶栏加号：一窗并排调度多家 AI 点进任意工作区的聊天标签页，先认清底部输入框这一块核心控制区： 1. **顶部登录提醒条**：如果某家底层 AI 还没登录，会直接亮出醒目的「登录」按钮一键引导，新手不会对着报错干瞪眼 2. **主输入框的三个实用符号**：直接打大白话布置任务（建议先声明只读分析还是允许修改）；打 `@` 可精准点名引用文件夹里的具体文档，不用手抄路径；打 `/` 可快速调出内置命令与自定义快捷提示词（例如在终端类会话里用 `/resume` 捞回历史对话） 3. **左下与右下高频按钮**：左下 `+` 号用来贴截图或附件，旁边滑块按钮随时核对当前对话权限是不是「请求批准」；右下依次是切换「模型」思考档位、麦克风离线语音口述，以及发送按钮（AI 方向跑偏时按 `Cmd+Enter` 可直接插队打断纠偏） ![图 f098：纯净聊天输入框实景-登录提醒主输入区权限与模型语音按钮] 想在同一个文件夹里同时请两家不同 AI 配合干活（比如一家帮你写提纲、另一家帮你审逻辑或写脚本），直接点顶部标签栏的 **`+` 号**，所有已装的 AI 模型、本地终端和内置浏览器都会列在菜单里，点一下就能在同一个窗口里并排切换，像切浏览器标签一样顺畅： ![图 f099：顶栏加号新建标签菜单-一窗并排开任意AI终端与浏览器] ## 二、最让写作者上瘾的功能：内置 Markdown 富文本与划词局部改稿 以前改一篇三千字长稿，最烦的就是把整篇粘进网页 AI，结果它把你原本写得最出彩的两段也顺带改没了。Orca 内置了一套体验堪比专业在线文档的 **Markdown 富文本编辑器**——在右侧文件树随便点开一篇 `.md` 文稿，标题、加粗、表格和列表全部所见即所得排版呈现： ![图 f100：内置富文本Markdown编辑器-所见即所得排版改稿] 更爽的是这套三步**「划词局部改稿」**工作流： 1. 点编辑器右上角「目录」图标展开左侧自动大纲（支持按 `H1` 到 `H5` 筛选），几千字长稿一秒跳到目标小节 2. 觉得哪一段写得太官话、太啰嗦，用鼠标**直接框选那一段**，按下 **`Cmd+Shift+A`（Windows 按 `Ctrl+Shift+A`）** 3. 光标旁立刻弹出「选定的文本」备注输入框，写一句大白话要求（比如「把这段改成接地气的具体例子，直接说清省了多少时间」），点「添加备注」交给 AI——它只会精准重改你框选的那几句，文章其他段落一字不动！ ![图 f101：长文实战实景-左侧目录大纲顶部排版栏与划词局部改稿] 想核对纯文本 Markdown 符号或表格对齐时，点右上角 `<>` 图标一秒切到源码视图；点开 `.js`、`.py` 或 `.html` 文件时，Orca 还会自动调出 VS Code 同款 **Monaco 代码编辑器**，自带语法高亮、色块预览和自动保存： ![图 f102：Markdown源码视图模式-一键切换纯文本标记核对细节] ![图 f103：内置Monaco代码编辑器-语法高亮与自动保存实景] ![图 f104：内置编辑器直接查看网页HTML源码与色块预览] ## 三、分屏内置浏览器与一键分享为产物：写完立刻看效果 做网页、排版图文演示稿或者调样式时，再也不用切去外部浏览器按 F5 反复刷新。按下 **`Cmd+Option+B`（Windows 按 `Ctrl+Alt+B`）**，Orca 会直接在右侧切出一块内置浏览器分屏： ![图 f105：按Cmd+Option+B分屏呼出内置浏览器-左代码右网页] 在顶部地址栏输入本地网页路径或开发地址回车，就能实现「左边改源码、右边看成片」实时对照。点开内置浏览器右上角的画笔「注释（Annotate）」图标后，你甚至可以直接在网页上点中某个按钮或卡片贴修改意见，AI 会直接定位到对应源码精准修改，连截屏画红框都省了： ![图 f106：内置浏览器加载本地演示落地页-左源码右成片实时对照] 想把本地写好的方案文档或网页原型发给同事、朋友在浏览器里直接预览时，点编辑器右上角分享图标选**「分享为产物」**就能生成在线只读链接（外发前务必先确认文档里不含个人账单、私密聊天记录或账号密码）；日常重度写作与改网页时，还可以把左侧文稿、中间内置浏览器和右侧文件树拉成三栏同屏工作： ![图 f107：点击分享为产物-把本地文稿一键生成在线只读链接] ![图 f108：多窗格三栏分屏实景-左改文稿右看网页随时点文件树] ## 四、延伸阅读：编辑器、分屏与浏览器注释官方文档 | 进阶主题 | 官方一手链接 | 适用场景 | | --- | --- | --- | | 原生聊天界面完整技巧 | [Chat UI](https://orca.dev/docs/agents/chat-ui) | 掌握消息排队、插队纠偏与富文本渲染细节 | | 多标签、分屏与浮动工作区 | [Tabs, Panes & Split Layouts](https://orca.dev/docs/concepts/tabs-and-panes) | 熟悉 `Cmd+D` 拆窗与 `Cmd+Option+A` 浮动便签 | | 内置浏览器注释与 Design Mode | [Browser Annotations](https://orca.dev/docs/workflows/browser-annotations) | 直接点选网页元素让 AI 精准定位修改样式 | | 产物在线分享与链接撤销 | [Artifacts](https://orca.dev/docs/workflows/artifacts) | 预览与随时撤销已生成的在线分享链接 | 练熟这套单窗提效实操动作之后，下一册（第 08 册）带你解决重度用户的最大痛点：**同时开七八个对话窗口怎么做到不失控、不错过任何一条 AI 回复** --- 上一册：[第 06 册：主界面五区、文件夹模式、工作区板与红绿对比验货](./06-分册六-主界面五区工作区板文件夹模式与红绿对比验收.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板](./08-分册八-多开不失控自动命名多AI编排与开源审查看板实战.md) "}, {"id": "ch-08", "title": "第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板", "short": "08-分册八-多开不失控自动命名多AI编排与开源审查看板实战", "text": "# 第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板 用熟 Orca 之后，每个人很快都会进入「同时跑三五个窗口」的高效状态：一号窗口写长文、二号窗口查竞品数据、三号窗口改网页样式、四号窗口整理表格。但窗口一多，新手立刻会撞上两个痛点：**分不清谁卡住了、以及切去别的窗口忙活几分钟就彻底忘了哪条回复还没看**。这一册给你一套完整的防失控方案 ## 一、先认准 5 种状态灯与顶部活动铃铛 点开左侧项目栏右上角的**小铃铛图标**，所有正在跑的任务会自动按运行状态分好组，盯着 5 种状态灯就能一秒分出轻重缓急： 1. **转圈动画（工作中）**：AI 正在认真思考或跑工具，不用管，放心切去处理别的工位 2. **琥珀色问号 / 提醒铃（需要你）**：最高优先级！说明它弹出了权限审批或者有事等你拍板，第一时间点进去处理才不会卡壳 3. **绿色对勾（完成）**：这一轮已经收尾停住，该点进去验货看回复或查红绿差异了 4. **红点 / 断开（报错中断）**：执行遇到异常停了下来，点进去看报错原因再决定重试 5. **灰色实心点（空闲）**：当前没有活跃任务，可以派新活或者右键休眠省内存 ![图 f109：顶部活动铃铛按状态分组与5种状态灯速查] 遇到任何功能找不到或者程序异常需要查诊断日志时，随时点窗口最左下角的问号「帮助」图标，键盘快捷键、入门引导、官方文档和版本更新检查全在一个菜单里： ![图 f110：左下角帮助菜单-官方文档快捷键速查与诊断日志入口] ## 二、解决窗口认不清：首轮自动命名与多 AI 编排 默认情况下，Orca 会截取你发的第一句口语当对话标题。如果你第一句随手写了「帮我整理一下刚才那个东西」，开六个窗口就全叫「帮我整理一下」 最省事的解法是把自动命名写进你的全局规则或项目 `AGENTS.md`：要求 AI 在每个新对话第一轮理解真实意图后，立刻调用 `orca chat rename --name \"4到10字中文短标题\"` 给窗口起一个高辨识度的名字（例如「零基础教程全图复审」「首页导航视觉改版」），而且只在首轮改一次、后续绝不覆盖你手动改的名字 遇到需要一边查资料、一边写代码、一边做独立审查的大任务，也完全不用手工在几个窗口间来回复制指令。Orca 原生支持命令行编排（Orchestration）：让一个主控窗口当项目经理，自动拉起多个可见的子助手窗口并行干活、各自汇报结果，最后由主控统一核验汇总交给你 ## 三、根治多开漏看回复：免费开源的「对话审查看板」插件实战 哪怕认清了 5 种状态灯，重度用户还是会踩一个特别隐蔽的坑：一个窗口 AI 回复完了变成「空闲 / 已完成」，你正在另一个窗口忙活没来得及看，过十分钟再扫左边栏，它已经和另外十个前阵子聊完的老窗口混成一片，根本想不起来哪条回复还没审 为了彻底根治这个痛点，这里推荐直接装上 **MIT 协议免费开源的 Orca 插件——「对话审查看板（`orca-review-board`）」**。它的设计极度克制，只做一件事：**把所有会话硬拆成「进行中 / 待我审查 / 已完成」三个持久状态** - 只要 AI 刚回复完，这条会话不会直接沉进已读历史，而是稳稳停在中间的**「待我审查」**列表里，窗口最右下角状态栏实时亮出「待审查 N / 进行中 M」计数 - 只有你亲自点进去回复了下一句，或者亲手点了「确认完成」，它才会从「待我审查」里消掉 - 遵循「谁派的活归谁审」原则：主控派出去的内部子助手完工后归主控收口，不往你的待审列表里塞噪音 - **安全完全透明可核查**：整个插件纯本地运行、零外网请求，只申请 6 项只读本机面板的最小权限，代码和 `orca-plugin.json` 权限清单全部公开在 GitHub 上 先看它在 Orca 右侧栏实战运行时的真实效果，以及 GitHub 开源仓库（`github.com/ahang008/orca-review-board`）主页、安装说明与最小权限清单源码实证： ![图 f111：开源对话审查看板实战实景-右侧栏三态队列与底栏实时计数] ![图 f112：开源对话审查看板GitHub仓库主页与MIT开源协议实证] 安装只要 10 秒：打开 Orca「设置 - 插件」，点右上角「+ 添加插件」选「从 Git URL」，把 `https://github.com/ahang008/orca-review-board` 贴进去确认 6 项本地权限即可启用（也可以直接对 Orca 里的任意 AI 说一句让它帮你安装启用）： ![图 f113：开源对话审查看板README-设计初衷与10秒安装步骤] ![图 f114：开源插件orca-plugin.json最小权限清单-零外网请求全透明] ## 四、延伸阅读：代理钩子、多智能体编排与命令行官方文档 | 进阶主题 | 官方一手链接 | 适用场景 | | --- | --- | --- | | 代理钩子与长期记忆机制 | [Agent Hooks & Memory](https://orca.dev/docs/agents/hooks-and-memory) | 自动在会话开始、结束时挂接命名或日志脚本 | | 多智能体命令行编排 | [Orchestration](https://orca.dev/docs/orchestration/overview) | 主控窗口自动拆分并行子助手并回收汇报 | | Orca CLI 命令行总览与参数参考 | [Orca CLI Overview](https://orca.dev/docs/cli/overview) | 用脚本批量开工作区、打开文档标签页或重命名对话 | | MCP 服务器与技能注册表 | [MCP Servers](https://orca.dev/docs/agents/mcp-servers) | 跨智能体共享外部连接器与官方技能包 | 搞定多开不失控之后，下一册（第 09 册）带你进入一人公司真正省心的高阶玩法：**搭起按岗位分工的常驻 Bot 团队、第一时间关掉后台烧额度开关、配好定时自动化、防休眠与两台电脑远程联动** --- 上一册：[第 07 册：对话终端互切、Markdown 划词改稿与内置浏览器注释](./07-分册七-对话终端互切Markdown划词改稿与内置浏览器注释.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动](./09-分册九-常驻Bots定时自动化防休眠手机远程与两台电脑联动.md) "}, {"id": "ch-09", "title": "第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动", "short": "09-分册九-常驻Bots定时自动化防休眠手机远程与两台电脑联动", "text": "# 第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动 前八册让你在电脑前干活又快又稳，这一册教你把重复性工作彻底自动化：建起记住长期规矩的常驻岗位 Bot、学会第一时间关掉后台偷偷烧额度的两颗默认开关、按点跑定时巡检、防止电脑半夜睡死，以及出门用手机和轻薄本远程遥控家里主力主机 ## 一、从零创建你的第一个常驻岗位 Bot（3 步上线） 别把 Bot 想得太复杂，它就是**常驻在左侧栏、专职负责某一类固定活的专属员工**（比如「写作排版小助手」「周报整理专员」）。点左侧栏 Bots 分组下的「+ 新建 bot」，只需要填三项： 1. **名称直接写具体岗位**：比如「写作排版小助手」，一看就知道它管哪摊事 2. **用两句大白话写清职责边界**：交代清楚它平时帮你干什么、绝不能碰什么，Orca 会自动帮你生成专属岗位手册 `SOUL.md` 3. **选好运行电脑和底层模型**：点右下黑色「创建」，它立刻常驻左侧 Bots 分组并开启专属主聊天 ![图 f115：新建Bot空白表单-三步填完岗位名称职责与驱动模型] ![图 f116：新建Bot实战填写示例-写作排版小助手建档示范] ![图 f117：新建Bot创建成功进入专属主聊天-自动初始化并常驻左侧] ## 二、建完 Bot 后 30 秒内必做的一件省钱保命事 新版本建完 Bot 之后，**请立刻点进「设置 - 最底部 BOTS - 点中你刚建的 Bot」检查下面两颗默认打开的开关**： - **巡视（默认每 4 小时自动跑一次）** 和 **记忆维护（默认每晚自动跑一次）** - 它们都是真的会调用你的底层模型消耗真实额度的！如果你建了五六个 Bot 又没关掉这两颗开关，哪怕你一天没碰电脑，后台也会定时醒来烧掉一大截包月额度或按量余额 - **省钱铁律**：除非你明确需要某个 Bot 定时自主巡检，否则建完第一时间把「巡视」和「记忆维护」全部拨到关闭；同时顺便核对下方「谁可以提问」保持在**「仅你」**，绝不随便对外开放控制权 ![图 f118：单个Bot详细设置页上-必看巡视与记忆维护省额度开关] ![图 f119：单个Bot详细设置页下-访问权限锁死仅你与通知删除入口] 想让这个 Bot 以后每次开口都严格按你的口吻、目录规范和红线干活，点进设置里的**「灵魂（SOUL.md）」**，点右上角「编辑」直接用大白话写清它的工作流程与禁区并保存，以后每次新开对话它都会先读完这份手册再动手： ![图 f120：Bot灵魂SOUL.md编辑页-写清岗位红线让AI永久不跑偏] ## 三、定时自动化与防休眠三档：按点干活、笔记本不中途睡死 想让 AI 每天固定时间自动帮你扫一遍行业动态、整理最近的文件改动或生成待办清单，点左侧「自动化」进入管理页，点右上角「+ 新建自动化」： - 不知道提示词怎么写时，直接点弹窗右上角「使用模板」，官方内置了 4 套现成巡检模板一键填入，照着改两句需求就能用 - **权限下拉菜单务必看清**：无人值守定时跑的任务，尽量只安排只读汇总、草稿归档这类零破坏活，绝不给未经审核的定时任务随便放行「完全访问」删文件或对外自动发消息 ![图 f121：自动化页面空状态-从官方模板开始与右上新建入口] ![图 f122：新建自动化配置弹窗-提示词模型权限日程四步全览] ![图 f123：新建自动化点使用模板-4套现成定时巡检模板一键套用] ![图 f124：自动化权限下拉菜单-定时任务千万别乱给高危权限] - **防休眠一定要配对**：点主界面最右下角的**咖啡杯图标**打开「防止电脑休眠」三档菜单，平时最推荐常驻中间档**「代理」**（有 AI 干活时自动阻止电脑睡着，干完活恢复省电）。切记一条物理限制：**笔记本合上屏幕盖子后系统仍会强制休眠**，跑隔夜或长时间任务请插好电源并保持开盖 ![图 f125：右下角咖啡杯防休眠三档菜单-开启代理与关闭实拍] ## 四、手机 App 远程遥控与两台电脑无缝联动 1. **手机端远程看进度与审批**：装好 iOS 或 Android 配套 Orca 手机 App 后，在电脑端打开「设置 - 移动端」扫码配对。家里同 Wi-Fi 下走局域网速度最快；出门在外切到 **Orca Relay** 中继模式，人在地铁上也能看到家里电脑弹出权限审批、点一下同意或发一段语音指令，回家时稿子和素材已经安静躺进文件夹了 2. **两台电脑联动（家里主力机干重活，出门轻薄本远程指挥）**：完全不用买公网服务器，也不用折腾路由器端口，只需 3 步就能打通： - 在两台电脑上都下载并安装免费的 **Tailscale**（个人免费版足够），登录同一个账号后，两台电脑就像插在同一根局域网网线上一样拥有加密专属地址 - 在家里主力电脑的 Orca 打开「设置 - 远程 Orca 服务器」，开启共享并复制访问链接 - 在随身轻薄本的 Orca 进到「远程 Orca 服务器」页点「+ 添加服务器」贴入链接即可连通——出门轻薄本不耗本地算力、不拷几百 G 资料，直接遥控家里主机全速干活 ![图 f126：两台电脑免费内网互联前置-Tailscale全平台官网下载] ## 五、延伸阅读：Bots、定时任务与多端远程官方文档 | 进阶主题 | 官方一手链接 | 适用场景 | | --- | --- | --- | | Bots 快速上手与记忆机制 | [Bots Quickstart](https://orca.dev/docs/bots/quickstart) | 深入理解 `SOUL.md`、`MEMORY.md` 与待办条目联动 | | Bots 安全边界与防越权准则 | [Bot Security](https://orca.dev/docs/bots/security) | 接入 Slack/Linear/GitHub 外部连接器前必读 | | 定时自动化命令行与排障 | [Scheduled Automations](https://orca.dev/docs/automations/scheduled) | 查看定时任务运行日志与防跑偏配置 | | 手机配套 App 与 Android APK | [Mobile Companion](https://orca.dev/docs/remote/mobile-companion) | 局域网与 Relay 中继配对详细步骤 | | 远程 Orca 服务器多机联动 | [Remote Orca Server](https://orca.dev/docs/remote/remote-server) | 多台主力电脑切换工作区与连接管理 | 到了这里，你的整套本地加远程自动化工作台已经全部打通。最后一册（第 10 册），我们把「外挂浏览器的四层安全红线」「新手最常踩的 8 个报错排查话术」「全套快捷键总表」和「7 步零基础通关路线」一次交齐 --- 上一册：[第 08 册：多开不失控、自动命名、多 AI 编排与开源审查看板](./08-分册八-多开不失控自动命名多AI编排与开源审查看板实战.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) | 下一册：[第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线](./10-分册十-外挂ego-lite四层安全分工高频排错与7步通关路线.md) "}, {"id": "ch-10", "title": "第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线", "short": "10-分册十-外挂ego-lite四层安全分工高频排错与7步通关路线", "text": "# 第 10 册：外挂 ego lite 四层安全分工、高频排错与 7 步通关路线 学完前九册，你已经能用 Orca 丝滑管理本地文件夹、多模型协作和常驻自动化。最后一册帮你补上最后一块专业拼图：**当任务需要去外部已登录的网页填表单、抓后台数据或做视觉检查时，怎样做到既高效又绝对不危及你的网银、密码和核心账号安全**，并附上一份随时可查的报错万能话术、全套快捷键总表和 7 步通关路线 ## 一、为什么不能让 AI 直接碰你的日常主浏览器：四层零重叠安全分工 很多人图省事，想让 AI 直接接管自己平时登着网银、支付宝、主邮箱和社交主号的 Chrome 浏览器，这是最危险的做法。最稳妥的工程级方案是严格按下面四层分工，彼此物理隔离、互不越界： | 层级 | 适用什么活 | 优先工具 | 核心优势 | | --- | --- | --- | --- | | 第一层（最优先） | 查公开资料、读文档、拉接口数据 | 命令行、公开接口与内置搜索 | 零界面开销、速度最快、最省额度 | | 第二层（带登录态协作） | 需要登录账号的网页后台、发草稿、人工接力扫码 | **`ego lite` 独立空白工作档案** | 专为 AI 协作设计，与你日常主浏览器物理隔离，人机无缝接力 | | 第三层（无登录本地验收） | 公开网页、本地开发的页面预览、原生桌面软件 | Orca 内置浏览器与无障碍后台工具 | 不抢鼠标键盘、改完代码直接看效果 | | 第四层（最后兜底） | 需要录屏演示、连手机模拟器或前三层无法触达的界面 | 隔离虚拟屏工具 | 仅在特殊场景按需调用，平时不用 | 想给 AI 配一个干净专用的外部协作浏览器，直接去 `ego lite` 中文官网（`lite.ego.app/zh-cn`）下载安装，建一个空白独立工作档案，专门登录干活需要的低敏感测试或工作后台： ![图 f127：外挂浏览器ego-lite中文官网首页与独立空间定位] ![图 f128：外挂浏览器ego-lite登录态协作与独立档案说明] ![图 f129：外挂浏览器ego-lite安装与三条安全红线提醒] 使用任何外挂浏览器与 AI 协作时，**死守下面三条绝不破例的安全红线**： 1. **绝不向 AI 工作浏览器导入主浏览器的网银、支付、主邮箱或敏感密码库**，也不把它设为系统默认浏览器 2. **严禁整档清空浏览器缓存或登录态**，需要清理只针对单个出问题的域名 3. **绝不把核心现金流主号或高价值主账号交给 AI 自动登录与自动发布**，所有首次对外发布动作一律人工停前把关确认 ## 二、新手最常踩的 8 个卡点与万能排错话术 | 遇到的卡点 | 最常见根因 | 一句话稳妥解法 | | --- | --- | --- | | 安装底层 AI 报权限不足 `EACCES` | 系统全局目录需要管理员权限 | Mac 在命令前加 `sudo ` 回车输开机密码；Windows 用管理员身份开 PowerShell | | Orca 里看不到刚装好的 Claude 或 Codex | 终端没登通或需要重启识别环境变量 | 先在系统终端跑通对话登录，再完全退出重开一次 Orca | | AI 动不动就自己改文件不问我 | 首次向导没关掉 Yolo 模式 | 进「设置 - 代理」把默认权限改成「请求批准」，并新开一个对话窗口 | | 没怎么聊天额度却掉得飞快 | 新建 Bot 的「巡视」和「记忆维护」默认开着 | 进「设置 - 最底部 BOTS」点进每个 Bot 把这两颗后台开关全关掉 | | 隔夜跑长任务半夜停了 | 笔记本合盖强行休眠，或没开防休眠 | 点右下角咖啡杯选「代理」档，插好电源并保持屏幕开盖 | | 语音转文字没反应、通知不弹窗 | macOS 系统隐私权限未勾选放行 | 进「设置 - macOS 权限」逐项点开系统设置勾选放行后重开软件 | | AI 一次改了一堆文件想反悔 | 没先看差异对比直接放行了 | 按 `Cmd+Shift+G` 打开红绿差异逐段点撤销箭头，开发仓可用检查点一键回档 | | 看不懂终端里蹦出来的一大串英文报错 | 环境依赖或网络代理临时抽风 | 直接复制完整报错，套用下方万能话术先让 AI 只读解释，绝不盲目照抄危险命令 | 遇到任何看不懂的报错，直接把下面这段话术连同报错全文一起发给 Orca 里的 AI： ```text 请先只读分析下面这段报错，不要修改任何文件也不要执行危险命令。用纯大白话告诉我： 1. 它卡在哪一步了，最可能是什么原因 2. 我需要手动确认或授权什么 3. 最稳妥的一步修复方案是什么，等我确认后再动手 ``` ## 三、全套高频快捷键速查表（Windows / Linux 把 `Cmd` 换成 `Ctrl`） | 高频操作 | Mac 快捷键 | Windows / Linux 快捷键 | 一句话用途 | | --- | --- | --- | --- | | 全局快速搜索与跳转 | `Cmd+K` | `Ctrl+K` | 秒找项目工位、旧对话、文件或设置页 | | 显示或隐藏左边栏 | `Cmd+B` | `Ctrl+B` | 给写稿或看图腾出更大屏幕空间 | | 显示或隐藏右边栏 | `Cmd+L` | `Ctrl+L` | 随时展开或收起右侧文件树与对比栏 | | 打开右侧文件资源管理器 | `Cmd+Shift+E` | `Ctrl+Shift+E` | 浏览当前工作区全部文档与素材 | | 打开红绿差异对比面板 | `Cmd+Shift+G` | `Ctrl+Shift+G` | AI 改完文件后第一时间逐行验货 | | Markdown 划词备注改稿 | `Cmd+Shift+A` | `Ctrl+Shift+A` | 框选一段文稿贴备注局部精修 | | 分屏打开内置浏览器 | `Cmd+Option+B` | `Ctrl+Alt+B` | 左看文稿源码、右看网页并点选注释 | | 呼出跨项目浮动工作区 | `Cmd+Option+A` | `Ctrl+Alt+A` | 随身临时便签、终端与浏览器不弄脏项目 | | 打开插件市场 | `Cmd+Option+X` | `Ctrl+Alt+X` | 管理主题、编辑器与开源社区扩展 | | 语音口述输入 | `Cmd+E` | `Ctrl+E` | 本地离线语音转字，长要求直接开口说 | | 新建工作区 | `Cmd+N` | `Ctrl+N` | 为同一项目新拆一个互不打架的工位 | | 立刻插队打断纠偏 | `Cmd+Enter` | `Ctrl+Enter` | AI 方向跑偏时立刻插话拉回正轨 | ## 四、延伸阅读：官方排错、隐私、额度与进阶实战直达表 | 延伸主题 | 官方一手链接 | 什么时候点进去查 | | --- | --- | --- | | 官方高频排错与常见问题 | [Troubleshooting & FAQ](https://orca.dev/docs/reference/troubleshooting) | 遇到终端、通知、网络或权限疑难杂症 | | 官方隐私边界与遥测说明 | [Privacy & Telemetry](https://orca.dev/docs/reference/privacy) | 核查本地存储范围与零云端留存边界 | | 模型额度与限流实时监控 | [Usage & Rate-Limit](https://orca.dev/docs/agents/usage-tracking) | 盯紧多账号配额刷新时间与调用分布 | | 智能体休眠节能与会话恢复 | [Agent Hibernation](https://orca.dev/docs/agents/hibernation) | 多开几十个窗口如何自动省内存与崩溃无损恢复 | | 环境变量与密钥安全隔离 | [Environment Variables](https://orca.dev/docs/concepts/env-vars) | 安全注入项目级接口密钥而不写进源码 | | 官方实战：三家 AI 同题赛跑 | [Race Three Agents](https://orca.dev/docs/guides/race-agents) | 同时派三家模型解同一难题择优采纳 | ## 五、给完全零基础的新手：现在就能照走的 7 步通关路线 不要试图一口气背完 10 本分册里的所有细节。照着下面这 7 步，花一个晚上就能从完全没装过软件真正跑顺用起来： 1. **选一家最合预算的底层模型**：没海外卡先充 10 元 DeepSeek 或智谱配 OpenCode；已有 Claude Pro、ChatGPT Plus 或谷歌账号就直接沿用现成订阅 2. **装好地基和 Orca**：装 Node.js LTS、登通你选的那一家底层工具、按电脑芯片下载装好 Orca 桌面端 3. **走完 4 步向导并保命改 3 页设置**：切简体中文、在「代理」里把「完全访问」改成「请求批准」、在「隐私与遥测」里关掉匿名上报 4. **建一个干净测试文件夹跑通第一轮**：用「文件夹模式」导入桌面新建的演示目录，先发一条只读总结任务，再发一条写草稿任务，亲自点一次权限批准并用 `Cmd+Shift+G` 看一眼红绿改动 5. **把最爽的两招练进肌肉记忆**：打开一篇草稿试一次 `Cmd+Shift+A` 划词局部改稿，再按 `Cmd+Option+B` 用内置浏览器预览并点选一次网页元素 6. **多开窗口后装上开源审查看板**：等你会同时开三四个对话时，进「设置 - 插件」从 GitHub 装上免费开源的 `ahang008/orca-review-board`，彻底告别漏看回复 7. **建第一个常驻岗位 Bot 并关掉后台巡视**：挑一件你每周重复做的活建一个专属 Bot，第一时间关掉「巡视」和「记忆维护」省额度，等全部跑顺再按需配手机远程或外挂 `ego lite` 至此，整套 Orca 从 0 到 1 零基础实拍全图解手册（10 册、129 张 100% 逐张肉眼审验高清标注图）全部完结。你随时可以在本目录双击打开 `index.html` 离线交互网页版按关键词跨册搜索并点击任意一张截图全屏缩放对照操作 --- 上一册：[第 09 册：常驻 Bots、定时自动化、防休眠与两台电脑远程联动](./09-分册九-常驻Bots定时自动化防休眠手机远程与两台电脑联动.md) | 返回目录：[总目录与阅读路线图](./00-总目录与阅读路线图.md) "}];
+const ORDER = ["ch-00", "ch-01", "ch-02", "ch-03", "ch-04", "ch-05", "ch-06", "ch-07", "ch-08", "ch-09", "ch-10"];
+let curId = ORDER[0];
+let curGallery = [];
+let lbIdx = 0;
+
+function showChapter(id) {
+  curId = id;
+  document.querySelectorAll('.chapter').forEach(c => c.classList.toggle('active', c.id === id));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+  const i = ORDER.indexOf(id);
+  document.getElementById('prevBtn').style.visibility = i > 0 ? 'visible' : 'hidden';
+  document.getElementById('nextBtn').style.visibility = i < ORDER.length - 1 ? 'visible' : 'hidden';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  location.hash = id;
+}
+function stepChapter(d) {
+  const i = ORDER.indexOf(curId) + d;
+  if (i >= 0 && i < ORDER.length) showChapter(ORDER[i]);
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function doSearch(q) {
+  const box = document.getElementById('searchResults');
+  q = (q || '').trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const hits = [];
+  for (const ch of SEARCH_DATA) {
+    const pos = ch.text.toLowerCase().indexOf(q);
+    if (pos !== -1 || ch.title.toLowerCase().includes(q)) {
+      const snip = pos !== -1 ? ch.text.slice(Math.max(0, pos - 30), pos + 90) : ch.title;
+      hits.push(`<div class="sr-item" onclick="showChapter('${ch.id}');document.getElementById('searchResults').style.display='none'"><strong>${escHtml(ch.short)}</strong><div style="font-size:12.5px;color:var(--muted);margin-top:4px">${escHtml(snip)}...</div></div>`);
+    }
+  }
+  box.style.display = 'block';
+  box.innerHTML = hits.length ? hits.join('') : '<div style="color:var(--muted);font-size:13px">未找到匹配内容，换个关键词试试</div>';
+}
+function openLightbox(imgEl) {
+  const active = document.querySelector('.chapter.active');
+  curGallery = [...active.querySelectorAll('.fig-card')].map(f => ({ src: f.dataset.src, cap: f.dataset.cap }));
+  const targetSrc = imgEl.closest('.fig-card').dataset.src;
+  lbIdx = Math.max(0, curGallery.findIndex(x => x.src === targetSrc));
+  renderLb();
+  document.getElementById('lightbox').classList.add('open');
+}
+function renderLb() {
+  const it = curGallery[lbIdx];
+  if (!it) return;
+  document.getElementById('lbImg').src = it.src;
+  document.getElementById('lbCap').textContent = `[${lbIdx + 1}/${curGallery.length}] ${it.cap}`;
+}
+function lbNav(d) {
+  if (!curGallery.length) return;
+  lbIdx = (lbIdx + d + curGallery.length) % curGallery.length;
+  renderLb();
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') lbNav(1);
+  if (e.key === 'ArrowLeft') lbNav(-1);
+});
+if (location.hash && ORDER.includes(location.hash.slice(1))) showChapter(location.hash.slice(1));
+else showChapter(ORDER[0]);
+</script>
+</body>
+</html>
