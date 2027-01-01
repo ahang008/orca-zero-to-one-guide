@@ -66,6 +66,7 @@ orca-zero-to-one-guide/
 发现错别字、链接变更，或愿意补充 Windows / Linux 平台的对应实拍截图，欢迎查阅 [贡献指南](CONTRIBUTING.md) 提交 Issue 或 Pull Request。
 
 本仓库正文与实拍图解采用 **CC BY-NC-SA 4.0** 协议开源共享，交互网页阅读器 `docs/index.html` 采用 **MIT** 协议，详见 [LICENSE](LICENSE)。
+
 ---
 
 ## About the Author
