@@ -66,3 +66,11 @@ orca-zero-to-one-guide/
 发现错别字、链接变更，或愿意补充 Windows / Linux 平台的对应实拍截图，欢迎查阅 [贡献指南](CONTRIBUTING.md) 提交 Issue 或 Pull Request。
 
 本仓库正文与实拍图解采用 **CC BY-NC-SA 4.0** 协议开源共享，交互网页阅读器 `docs/index.html` 采用 **MIT** 协议，详见 [LICENSE](LICENSE)。
+---
+
+## About the Author
+
+Built by **AHANG** ([ahang.ai](https://ahang.ai) | X: [@Astronaut_1216](https://x.com/Astronaut_1216)) — former AI Product Manager & B2B AI Product Line Lead.
+
+- **AI Product GTM & Developer Marketing Playbook (Chinese-Speaking X):** [ahang.ai/en/brand/gtm](https://ahang.ai/en/brand/gtm)
+- **2026 Open Benchmark Dataset (65 Audited AI Campaigns on X):** [ahang.ai/en/brand/report](https://ahang.ai/en/brand/report) | [JSON API](https://ahang.ai/api/cases.json)
